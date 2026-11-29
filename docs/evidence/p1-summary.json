@@ -1,0 +1,116 @@
+{
+  "phase": "P1",
+  "tested_on": "2026-11-29",
+  "timezone": "Asia/Saigon",
+  "integration_gate": "partial; human acceptance pending",
+  "local_evidence_directory": "artifacts/p1/sample-20261129T041612115062Z",
+  "render": {
+    "route": "Pillow frames + installed FFmpeg (HyperFrames NOT executed)",
+    "expected": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "seconds": 6,
+      "frames": 180
+    },
+    "metrics": {
+      "peak_tree_rss_bytes_sampled": 273936384,
+      "peak_system_used_bytes_sampled": 13910077440,
+      "minimum_system_available_bytes_sampled": 2947739648,
+      "encoder_cpu_seconds_observed": 5.359375,
+      "sampling_seconds": 0.1,
+      "render_wall_seconds": 5.4389320000000225,
+      "python_cpu_seconds": 4.875,
+      "cpu_percent_one_core_equivalent_approx": 188.16883535223383
+    },
+    "video_sha256": "e7f5e09e8321a2382863fc437ead1babf438a68623d59ebb0f558bf4c1a5c440",
+    "bytes": 235266,
+    "decoded_frames_mean_absolute_difference": [
+      0.7013811728395062,
+      0.6961985596707819,
+      0.8103112139917695
+    ]
+  },
+  "checks": {
+    "metadata_profile": true,
+    "180_frames_decoded": true,
+    "full_decode_no_errors": true,
+    "no_black_interval_flagged": true,
+    "no_silence_interval_flagged": true,
+    "audio_peak_below_zero_db": true,
+    "changing_decoded_frames": true
+  },
+  "visual_review": {
+    "source": "local_agent_visual_review",
+    "gemini_used": false,
+    "review_round": 1,
+    "evidence": [
+      "contact-sheet.jpg",
+      "frame-3.png",
+      "checks.json"
+    ],
+    "timestamps_seconds": [
+      0.5,
+      2,
+      3.5,
+      5.5
+    ],
+    "vietnamese_text_observed": [
+      "Ý tưởng nhỏ",
+      "Chuyển động lớn",
+      "Tiếng Việt • Đủ dấu • Rõ chữ",
+      "Ă Â Ê Ô Ơ Ư Đ / ă â ê ô ơ ư đ"
+    ],
+    "diacritics_readable_in_inspected_frames": true,
+    "visible_text_clipped": false,
+    "motion_evidence": "Orbit marker moves; progress labels 08%, 33%, 58%, 92%; bar grows across decoded frames.",
+    "audio": "AAC decode/signal checks passed; human listening not performed.",
+    "limitations": [
+      "Sampled visual inspection, not frame-by-frame playback",
+      "No platform safe-zone preview",
+      "No Gemini review",
+      "Human acceptance pending"
+    ],
+    "decision": "Local technical/visual fallback passed; integration gate remains partial."
+  },
+  "gemini": {
+    "model": "gemini-3.5-flash-lite",
+    "http_status": 200,
+    "elapsed_seconds": 7.317237899999782,
+    "parsed_json": {
+      "duration_seconds": 6,
+      "aspect_ratio": "9:16",
+      "text": "Tiếng Việt rõ dấu",
+      "media_observed": false
+    },
+    "synthetic_json_check": true,
+    "media_uploaded": false,
+    "automatic_retries": 0,
+    "billing_status": "user-reported Free Tier; not independently observable with API key",
+    "usage_metadata": {
+      "promptTokenCount": 82,
+      "candidatesTokenCount": 46,
+      "totalTokenCount": 128,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 82
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "initial_model_attempt": {
+      "model": "gemini-2.5-flash-lite",
+      "http_status": 404,
+      "reason": "API reports model no longer available to new users"
+    }
+  },
+  "limitations": [
+    "HyperFrames not installed/tested",
+    "FFprobe executable failed",
+    "CapCut import/export manual and not executed",
+    "Gemini multimodal not tested",
+    "Project billing/quota dashboard not independently verified",
+    "Audio listening and platform preview pending"
+  ]
+}

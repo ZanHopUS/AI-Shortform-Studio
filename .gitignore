@@ -1,0 +1,22 @@
+# Credentials and local configuration
+.env
+.env.*
+env.local
+!.env.example
+*.pem
+*.key
+
+# Generated media, logs and machine-specific evidence
+/artifacts/
+*.log
+
+# Python and local development
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.DS_Store
+Thumbs.db

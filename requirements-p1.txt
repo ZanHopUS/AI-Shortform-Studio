@@ -1,0 +1,5 @@
+# Versions observed in the successful Windows P1 run.
+# Reuse installed packages; installation requires user approval.
+Pillow==11.3.0
+psutil==7.2.2
+imageio-ffmpeg==0.6.0
