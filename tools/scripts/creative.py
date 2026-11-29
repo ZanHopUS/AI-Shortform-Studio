@@ -69,7 +69,7 @@ def render_storyboard(project):
     for scene in story['scenes']:
         start=scene['start_frame']/story['fps'];end=start+scene['duration_frames']/story['fps']
         cards.append(f'''<article id="{escape(scene['id'])}"><div class="phone"><small>{start:g}–{end:g}s / {escape(scene['component'])}</small>
-          <h2>{escape(scene['title'])}</h2><div class="diagram">APP <span>→</span> SERVER</div><pre>{escape(scene['body'])}</pre>
+          <h2>{escape(scene['title'])}</h2><div class="diagram">{escape(scene['visual'])}</div><pre>{escape(scene['body'])}</pre>
           <div class="caption">{escape(scene['captions'])}</div></div><section><h3>{escape(scene['id'])} · {end-start:g} giây</h3>
           <p><b>Nội dung:</b> {escape(scene['body'])}</p><p><b>Visual:</b> {escape(scene['visual'])}</p>
           <p><b>Motion:</b> {escape(scene['motion'])}</p><p><b>Voiceover:</b> {escape(scene['narration'])}</p>
@@ -77,15 +77,20 @@ def render_storyboard(project):
     links=''.join(f'<a href="#{escape(s["id"])}">{i+1}. {escape(s["id"])}</a>' for i,s in enumerate(story['scenes']))
     sources=''.join(f'<li><a href="{escape(s["url"],quote=True)}">{escape(s["id"])}</a>: {escape(s["claim"])}</li>' for s in brief['sources'])
     html='''<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-    <title>REST API · Storyboard r1</title><style>*{box-sizing:border-box}body{margin:0;background:#0a1424;color:#edf5fc;font:16px Arial;line-height:1.55}
+    <title>Storyboard</title><style>*{box-sizing:border-box}body{margin:0;background:#0a1424;color:#edf5fc;font:16px Arial;line-height:1.55}
     header,main,footer{max-width:1250px;margin:auto;padding:28px}h1{font-size:36px;margin:0}small,b{color:#67e8c8}nav{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}a{color:#67e8c8}
     nav a{padding:8px 14px;border:1px solid #365269;border-radius:12px;text-decoration:none}article{display:grid;grid-template-columns:270px 1fr;gap:36px;margin:24px 0;padding:24px;border:1px solid #365269;border-radius:22px;background:#102238}
     .phone{aspect-ratio:9/16;padding:22px 18px;background:#142c44;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between}h2{font-size:24px;line-height:1.3}.diagram{font-size:19px;display:flex;justify-content:space-between}.diagram span{color:#67e8c8}pre{white-space:pre-wrap;color:#67e8c8;font-size:17px}.caption{font-size:15px;border-top:2px solid #67e8c8;padding-top:14px}section{align-self:center}footer{color:#b5ccdf}@media(max-width:650px){article{grid-template-columns:1fr}.phone{max-width:270px;margin:auto}}</style>
-    <header><small>GATE B · STORYBOARD r1 · KHÔNG PHẢI PHÊ DUYỆT TỰ ĐỘNG</small><h1>Theo dấu một đơn hàng</h1>
-    <p>REST API · Tiếng Việt · 24 giây · 9:16 · 6 cảnh × 4 giây · 30 fps</p>
-    <p>Hook 3 đã được duyệt tại Gate A. Gate B duyệt toàn bộ script, timing, visual, motion, voice/captions và audio plan dưới đây.</p><nav>'''+links+'</nav></header><main>'+''.join(cards)+'</main><footer><h3>Nguồn và quyền</h3><ul>'+sources+'''</ul><p>UI/diagram và nội dung tự tạo; không dùng footage bên thứ ba. Giọng Gemini TTS chỉ tạo sau Gate B theo quyền đã cấp. Nhạc/SFX tổng hợp cục bộ. Font Arial chỉ dùng trên máy, không đóng gói lại.</p></footer></html>'''
+    <header><small>GATE B · KHÔNG PHẢI PHÊ DUYỆT TỰ ĐỘNG</small><h1>'''+escape(brief['topic'])+'''</h1>
+    <p>'''+str(len(story['scenes']))+' cảnh · '+str(story['fps'])+''' fps</p>
+    <p>Gate B duyệt script, timing, visual, motion, voice/captions và audio plan.</p><nav>'''+links+'</nav></header><main>'+''.join(cards)+'</main><footer><h3>Nguồn và quyền</h3><ul>'+sources+'''</ul><p>Kiểm tra quyền assets và audio riêng trước sản xuất.</p></footer></html>'''
     dest=project.root/'creative/storyboard.html'
     dest.write_text(html,encoding='utf-8',newline='\n')
     return dest
 
-if __name__=='__main__':print(initialize_rest().root/'creative/storyboard.html')
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--project',help='Render storyboard from existing validated project JSON')
+    args=parser.parse_args()
+    print(render_storyboard(Project(args.project)) if args.project else initialize_rest().root/'creative/storyboard.html')

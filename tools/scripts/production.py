@@ -36,7 +36,7 @@ def srt(groups):
 def scaled(css,scale):
     return re.sub(r'(\d+(?:\.\d+)?)px',lambda m:f'{float(m[1])*scale:g}px',css)
 
-def scene_html(scene,width,height,fps,footage=None):
+def scene_html(scene,width,height,fps,footage=None,topic='REST API'):
     sid=scene['id'];duration=scene['duration_frames']/fps;scale=width/1080
     title=escape(scene['title']);body=escape(scene['body']);accent=scene['accent']
     if not re.fullmatch(r'#[a-fA-F0-9]{6}',accent):raise ValueError('Invalid accent color')
@@ -59,21 +59,24 @@ def scene_html(scene,width,height,fps,footage=None):
     elif scene['component']=='resource':panel=f'<div class="node">GET /orders</div><div class="node right">POST /orders</div><div id="{sid}-accent"></div>'
     elif scene['component']=='stateless':panel=f'<div class="stack">REQ 1 + thông tin<br>REQ 2 + thông tin</div><div id="{sid}-accent"></div>'
     else:panel=f'<div class="stack">Resource → Request<br>→ Response</div><div id="{sid}-accent"></div>'
+    if topic != 'REST API':
+        panel=f'<div class="stack">{title}</div><div id="{sid}-accent"></div>'
     if footage:
         panel=f'<video id="{sid}-footage" class="clip" src="{escape(footage)}" data-start="0" data-duration="{duration}" muted playsinline style="width:100%;height:100%;object-fit:contain"></video><div id="{sid}-accent"></div>'
     # Root host clocks determine presence; animate children of timed clips.
     panel_timing='' if footage else f'class="clip" data-start="0" data-duration="{duration}"'
     return f'''<template><style>{scaled(css,scale)}</style><div id="root" data-composition-id="{sid}" data-width="{width}" data-height="{height}">
-    <div id="{sid}-label" class="clip" data-start="0" data-duration="{duration}">REST API / {sid.upper()}</div>
+    <div id="{sid}-label" class="clip" data-start="0" data-duration="{duration}">{escape(topic)} / {sid.upper()}</div>
     <div id="{sid}-title" class="clip" data-start="0" data-duration="{duration}"><div id="{sid}-title-inner">{title}</div></div>
     <div id="{sid}-panel" {panel_timing}><div id="{sid}-panel-inner">{panel}</div></div>
     <pre id="{sid}-body" class="clip" data-start="0" data-duration="{duration}">{body}</pre>
     <div id="{sid}-footer" class="clip" data-start="0" data-duration="{duration}">VÍ DỤ MINH HỌA · TIẾNG VIỆT · 9:16</div>
-    </div><script>window.__timelines[{json.dumps(sid)}]=StudioMotion.timeline({json.dumps(sid)},{json.dumps(scene['component'])},{scale},{duration},[]);</script></template>'''
+    </div><script>window.__timelines[{json.dumps(sid)}]=StudioMotion.timeline({json.dumps(sid)},{json.dumps('kinetic' if topic != 'REST API' or footage else scene['component'])},{scale},{duration},[]);</script></template>'''
 
 def build(project,profile):
     project.require_approval('B')
     width,height=PROFILES[profile];story=validate('storyboard',read_json(project.root/'creative/storyboard.json'))
+    topic=validate('brief',read_json(project.root/'creative/brief.json'))['topic']
     transcript=validate('transcript',read_json(project.root/'creative/transcript.json'))
     groups=caption_groups(transcript,story['fps'])
     mix=active_mix(project)
@@ -100,7 +103,7 @@ def build(project,profile):
             origin=relative(project.root,asset['path']);asset_hash=digest(origin)
             footage='assets/'+asset_hash[:12]+origin.suffix
             if not (folder/footage).exists():shutil.copyfile(origin,folder/footage)
-        fingerprint={'scene':scene,'profile':profile,'fps':story['fps'],'compiler':digest(Path(__file__)),
+        fingerprint={'scene':scene,'topic':topic,'profile':profile,'fps':story['fps'],'compiler':digest(Path(__file__)),
             'library':digest(library),'gsap':digest(gsap),'asset':asset_hash,
             'font':digest(Path('C:/Windows/Fonts/arial.ttf'))}
         key=hashlib.sha256(canonical(fingerprint).encode()).hexdigest()
@@ -109,7 +112,7 @@ def build(project,profile):
         source=cached/'scene.html';seal=cached/'source.sha256'
         if source.exists() and seal.exists() and seal.read_text()==digest(source):hits.append(scene['id'])
         else:
-            source.write_text(scene_html(scene,width,height,story['fps'],footage),encoding='utf-8')
+            source.write_text(scene_html(scene,width,height,story['fps'],footage,topic),encoding='utf-8')
             seal.write_text(digest(source));misses.append(scene['id'])
         shutil.copyfile(source,folder/'compositions'/(scene['id']+'.html'))
         scene_hashes[scene['id']]=key

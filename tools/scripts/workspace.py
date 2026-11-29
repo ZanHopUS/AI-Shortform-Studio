@@ -109,9 +109,22 @@ class Project:
         p=self.data()
         gates={'A':['A'],'B':['A','B'],'C':['A','B','C']}[gate]
         for required in gates:
-            if not any(a['gate']==required and a['revision']==p['current_revision'] and
-                       a.get('scope_hash',self.gate_hash(required))==self.gate_hash(required) for a in p['approvals']):
+            matches=[a for a in p['approvals'] if a['gate']==required and a['revision']==p['current_revision'] and
+                       a.get('scope_hash',self.gate_hash(required))==self.gate_hash(required)]
+            if not matches:
                 raise ValueError('Missing/stale approval '+required)
+            if required == 'C':
+                from tools.common import digest
+                valid=False
+                for approval in matches:
+                    try:
+                        folder=relative(self.root,approval['handoff'])
+                        record=read_json(folder/'handoff.json')
+                        valid=(record['revision']==p['current_revision'] and record['technical_qa']['passed'] is True and
+                               digest(folder/'video.mp4')==approval['output_sha256']==record['files']['video.mp4'])
+                    except (KeyError,ValueError,OSError):valid=False
+                    if valid:break
+                if not valid:raise ValueError('Approved output is missing or modified')
 
     def checkpoint(self, label):
         documents = {}
@@ -228,15 +241,48 @@ class Project:
         self.checkpoint('scene-version')
         return source
 
-    def approve(self, gate, actor):
+    def approve(self, gate, actor, handoff=None):
         p = self.data()
         if gate not in {'A','B','C'} or not actor.strip():
             raise ValueError('Explicit actor and approval gate required')
         required = {'A':'CREATIVE_REVIEW','B':'STORYBOARD_REVIEW','C':'REVIEWING'}
         if p['state'] != required[gate]:
             raise ValueError('Approval in wrong state')
-        p['approvals'].append({'gate':gate,'actor':actor,'revision':p['current_revision'],'at':utc(),
-                               'scope_hash':self.gate_hash(gate)})
+        if gate == 'C':
+            from tools.common import digest
+            from tools.scripts.mvp_export import checked_preview
+            self.require_approval('B')
+            if not handoff or not handoff.startswith('output/mvp-'):
+                raise ValueError('Gate C requires the specific reviewed MVP handoff path')
+            selected=relative(self.root,handoff)
+            review = self.root/'reviews/report.json'
+            if review.exists():
+                report = validate('review',read_json(review))
+                if report['revision'] == p['current_revision'] and (report['status'] == 'fail' or any(i['severity']=='critical' for i in report['issues'])):
+                    raise ValueError('Gate C blocked by unresolved review findings')
+            verified = False
+            for path in (self.root/'output').glob('mvp-*/handoff.json'):
+                if path.parent.resolve()!=selected:continue
+                record = read_json(path)
+                video = path.parent/'video.mp4'
+                if (record.get('revision') == p['current_revision'] and record.get('technical_qa', {}).get('passed') is True
+                    and video.is_file() and record.get('files', {}).get('video.mp4') == digest(video)):
+                    for receipt_path in (self.root/'preview').glob('preview*.render.json'):
+                        receipt = read_json(receipt_path)
+                        name = receipt_path.name
+                        suffix = name[len('preview'):-len('.render.json')]
+                        if receipt.get('sha256') != record.get('source_sha256'):continue
+                        try:checked_preview(self,suffix)
+                        except (ValueError, OSError, KeyError, StopIteration):continue
+                        verified = True
+                        break
+                if verified:break
+            if not verified:
+                raise ValueError('Gate C requires a current checksum-verified MVP handoff with passing technical QA')
+        approval={'gate':gate,'actor':actor,'revision':p['current_revision'],'at':utc(),
+                  'scope_hash':self.gate_hash(gate)}
+        if gate=='C':approval.update(handoff=handoff,output_sha256=digest(selected/'video.mp4'))
+        p['approvals'].append(approval)
         self._save(p)
         self.checkpoint('approval-'+gate)
 
@@ -270,15 +316,25 @@ class Project:
 
 def main():
     parser = argparse.ArgumentParser(description='P2 local project operations')
-    parser.add_argument('action',choices=['init','checkpoint','resume','rollback','transition'])
+    parser.add_argument('action',choices=['init','checkpoint','resume','rollback','transition','revise','approve'])
     parser.add_argument('project')
     parser.add_argument('--value')
+    parser.add_argument('--impact',choices=list(IMPACTS))
+    parser.add_argument('--reason')
+    parser.add_argument('--actor')
+    parser.add_argument('--handoff')
     args = parser.parse_args()
     p = Project.create(args.project) if args.action=='init' else Project(args.project)
     if args.action=='checkpoint': print(p.checkpoint(args.value or 'manual'))
     elif args.action=='resume': print(p.resume()['state'])
     elif args.action=='rollback': print(p.rollback(args.value))
     elif args.action=='transition': print(p.transition(args.value))
+    elif args.action=='revise':
+        if not args.impact or not args.reason:parser.error('revise requires --impact and --reason')
+        print(p.revise(args.value,impact=args.impact,reason=args.reason))
+    elif args.action=='approve':
+        if args.value not in ('A','B','C') or not args.actor:parser.error('approve requires --value A/B/C and --actor after actual human approval')
+        p.approve(args.value,args.actor,args.handoff);print('approval recorded')
     else: print(p.root)
 
 if __name__=='__main__':

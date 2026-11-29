@@ -26,6 +26,8 @@ node_modules/
 !/.agents/skills/creative-director/
 !/.agents/skills/reference-analyzer/
 !/.agents/skills/video-production/
+!/.agents/skills/quality-review/
+!/.agents/skills/knowledge-manager/
 /.codex/skills/
 /config/local.json
 .cache/
