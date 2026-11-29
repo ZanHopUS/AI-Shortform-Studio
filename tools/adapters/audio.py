@@ -12,6 +12,17 @@ def write_wave(path,samples,rate=48000):
         out.setparams((1,2,rate,0,'NONE','not compressed'))
         out.writeframes((np.clip(samples,-.99,.99)*32767).astype('<i2').tobytes())
 
+def speech_boundaries(aligned, source_seconds):
+    for a,b in zip(aligned,aligned[1:]):
+        if a['end_seconds'] > b['start_seconds']:
+            raise ValueError('Overlapping speech segments require human alignment')
+    boundaries=[0]+[(a['end_seconds']+b['start_seconds'])/2 for a,b in zip(aligned,aligned[1:])]+[source_seconds]
+    for segment in aligned:
+        for word in segment.get('words',[]):
+            if any(word['start_seconds'] < boundary < word['end_seconds'] for boundary in boundaries[1:-1]):
+                raise ValueError('Proposed cut crosses a recognized word')
+    return boundaries
+
 def prepare(project):
     project.require_approval('B')
     story=read_json(project.root/'creative/storyboard.json')
@@ -35,21 +46,25 @@ def prepare(project):
         atomic_json(folder/'current-mix.json',{'path':target.relative_to(project.root).as_posix(),'sha256':digest(target),'voice_sha256':digest(voice)})
         return target,True
     source_seconds=float(media.metadata(voice)['format']['duration'])
-    boundaries=[0]+[(a['end_seconds']+b['start_seconds'])/2 for a,b in zip(aligned,aligned[1:])]+[source_seconds]
+    boundaries=speech_boundaries(aligned,source_seconds)
     import numpy as np
     chunks=[];alignment=[]
     for i,scene in enumerate(scenes):
         seconds=scene['duration_frames']/story['fps']
         start,end=boundaries[i:i+2]
-        tempo=(end-start)/seconds
+        # Leave a margin for FFmpeg atempo rounding and avoid trimming speech.
+        tempo=(end-start)/(seconds*.94)
         if not .5<=tempo<=1.5:raise ValueError('Narration tempo outside accepted bounds; request timing revision')
         path=work/(scene['id']+'.wav')
+        # -t is an input option: limiting the stretched output cuts slowed speech.
         if not path.exists():
-            media.command('ffmpeg',['-nostdin','-n','-ss',start,'-i',voice,'-t',end-start,
-                '-af',f'atempo={tempo},apad,atrim=0:{seconds}', '-ar','48000','-ac','1',path])
+            media.command('ffmpeg',['-nostdin','-n','-ss',start,'-t',end-start,'-i',voice,
+                '-af',f'atempo={tempo}', '-ar','48000','-ac','1',path])
         samples,_=media.pcm(path,48000)
         wanted=round(seconds*48000)
-        chunks.append(np.pad(samples,(0,max(0,wanted-len(samples))))[:wanted])
+        if len(samples)>wanted:
+            raise ValueError('Stretched narration exceeds scene; revise alignment instead of trimming speech')
+        chunks.append(np.pad(samples,(0,wanted-len(samples))))
         alignment.append({'scene':scene['id'],'source_start':start,'source_end':end,'tempo':tempo,
             'output_start':scene['start_frame']/story['fps'],'output_duration':seconds})
     timed=work/'voice-timed.wav'

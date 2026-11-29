@@ -23,4 +23,6 @@ Các trạng thái/approval được checkpoint. Dùng `python -m tools.scripts.
 
 ## Project REST đã có
 
-Gói `projects/rest-api-vi/output/mvp-540-native-preview-70d21cae2259/` dùng Preview 540×960 đã được QA kỹ thuật, Gate A/B đã duyệt; Gate C đang chờ xem/nghe thực tế. Nếu cần tạo gói lại sau khi điều kiện nguồn thay đổi phải kiểm lại receipt; tên gói hiện có được bảo vệ khỏi ghi đè. Native 1080×1920 HyperFrames vẫn là known blocker, không được báo PASS. CapCut MCP đã xác thực, workflow draft cloud chưa được xác minh và đang tạm hoãn.
+Gói hiện tại `projects/rest-api-vi/output/mvp-540-native-preview-9a4fce8e2133/` là revision 6, 540×960, dùng lại hình gốc và sửa cắt mất từ trong audio. Người dùng đã duyệt Gate A/B/C cho revision này. Gói revision 5 `mvp-540-native-preview-70d21cae2259/` được giữ làm bằng chứng, có lỗi giọng bị cắt. Xem [MVP_CLOSEOUT.md](MVP_CLOSEOUT.md).
+
+Trước nghiệm thu mỗi video, so script với ASR local trên giọng gốc, giọng đã căn và audio bản xuất; đối chiếu từ nghi ngờ bằng cách nghe, đặc biệt cuối scene. ASR có thể nghe sai từ kỹ thuật và không chứng minh phát âm đúng. Native 1080×1920 HyperFrames vẫn là known blocker, không được báo PASS. CapCut MCP đã xác thực, workflow draft cloud chưa được xác minh và đang tạm hoãn.

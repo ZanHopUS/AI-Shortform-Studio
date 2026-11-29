@@ -15,16 +15,23 @@ from tools.validators.contracts import validate
 from tools.validators.media import validate_media
 
 
-def checked_preview(project, suffix):
+def checked_preview(project, suffix, *, prior_audio_mix=None):
     project.require_approval('B')
     if suffix and not __import__('re').fullmatch(r'-[a-zA-Z0-9-]+', suffix):
         raise ValueError('Invalid suffix')
     video = project.root / 'preview' / f'preview{suffix}.mp4'
     receipt = read_json(video.with_suffix('.render.json'))
-    if receipt['profile'] != 'preview' or receipt['project_revision'] != project.data()['current_revision'] or receipt['sha256'] != digest(video):
+    state = project.data()
+    allowed_revision = state['current_revision']
+    if prior_audio_mix is not None:
+        history=state.get('revision_history',[])
+        if not history or history[-1]['revision'] != allowed_revision or history[-1]['impact'] != 'production':
+            raise ValueError('Prior audio source requires a production revision')
+        allowed_revision-=1
+    if receipt['profile'] != 'preview' or receipt['project_revision'] != allowed_revision or receipt['sha256'] != digest(video):
         raise ValueError('Preview revision or checksum mismatch')
     source = relative(project.root, receipt['folder'])
-    mix = active_mix(project)
+    mix = relative(project.root,prior_audio_mix) if prior_audio_mix is not None else active_mix(project)
     if digest(source/'assets/mix.wav') != digest(mix):
         raise ValueError('Preview mix changed')
     story = validate('storyboard', read_json(project.root/'creative/storyboard.json'))
@@ -69,7 +76,7 @@ def checked_preview(project, suffix):
     if receipt['render_key'] not in (legacy, current):
         raise ValueError('Preview source fingerprint mismatch')
     manifest = validate('manifest', read_json(project.root/'production/manifest.json'))
-    if manifest['revision'] != receipt['project_revision']:
+    if manifest['revision'] != state['current_revision']:
         raise ValueError('Manifest revision mismatch')
     fps = manifest['profile']['fps']
     duration = manifest['duration_frames']*fps['den']/fps['num']
