@@ -1,0 +1,82 @@
+{
+  "batch": 2,
+  "updated_at": "2026-11-29T10:00:39.876314Z",
+  "status": "BLOCKED: Final capture stalled, P5 incomplete",
+  "gates": {
+    "A": "actual user approved hook3",
+    "B": "actual user approved storyboard r1",
+    "C": "pending"
+  },
+  "failed_final": "projects/rest-api-vi/preview/final.mp4",
+  "reason": "Root HTML lacked explicit head/body; snapshot browser auto-repair hid export compiler style loss",
+  "next": [
+    "Verify 1s renderer probe",
+    "Render recovered Draft/Preview/Final sequentially",
+    "Validate decoded pixels and full integration regression",
+    "Generate handoff/report; no commit/push"
+  ],
+  "unit_tests": {
+    "passed": 16,
+    "total": 16
+  },
+  "batch01_regression": {
+    "passed": 13,
+    "total": 13,
+    "log": "artifacts/batch02/batch01-regression-final.log"
+  },
+  "draft_qa": {
+    "dimensions": true,
+    "fps": true,
+    "duration": true,
+    "frame_count": true,
+    "video_codec": true,
+    "pixel_format": true,
+    "audio_profile": true,
+    "full_decode": true,
+    "audio_non_silent": true,
+    "audio_not_clipped": true,
+    "motion_sampled": true,
+    "no_black_sampled": true,
+    "visual_content_coverage": true
+  },
+  "preview_qa": {
+    "dimensions": true,
+    "fps": true,
+    "duration": true,
+    "frame_count": true,
+    "video_codec": true,
+    "pixel_format": true,
+    "audio_profile": true,
+    "full_decode": true,
+    "audio_non_silent": true,
+    "audio_not_clipped": true,
+    "motion_sampled": true,
+    "no_black_sampled": true,
+    "visual_content_coverage": true
+  },
+  "scene_cache": {
+    "hits": 5,
+    "misses": 1,
+    "source": "artifacts/batch02/recovered-scene-cache.json"
+  },
+  "tts": {
+    "model": "gemini-2.5-flash-preview-tts",
+    "http_status": 200,
+    "input_tokens": 120,
+    "audio_tokens": 571,
+    "total_tokens": 691,
+    "user_authorized_requests": 1
+  },
+  "final": {
+    "status": "BLOCKED",
+    "reason": "Chrome screenshot capture stuck at 0/720 frames after more than 120 seconds; repeated issue",
+    "probe_1s_1080": "PASS",
+    "qa": "NOT TESTED for recovered final"
+  },
+  "handoff": {
+    "status": "BLOCKED",
+    "previous_failed_package": "REJECTED-QA"
+  },
+  "checkpoint": "cp-2311113573cc46aaac576b412c99a8cf",
+  "gate_c": "PENDING"
+}

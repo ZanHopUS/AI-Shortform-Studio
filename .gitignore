@@ -21,7 +21,11 @@ node_modules/
 .tools/
 /projects/
 /library/assets/
-/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/video-studio/
+!/.agents/skills/creative-director/
+!/.agents/skills/reference-analyzer/
+!/.agents/skills/video-production/
 /.codex/skills/
 /config/local.json
 .cache/

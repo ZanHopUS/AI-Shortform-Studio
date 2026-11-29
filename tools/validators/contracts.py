@@ -31,6 +31,8 @@ def validate(kind, value):
         for scene in scenes:
             if scene['id'] in ids or scene['start_frame'] < previous:
                 raise ValueError('Duplicate scene or overlapping timeline')
+            if scene['start_frame'] != previous:
+                raise ValueError('Unintentional gap in production timeline; represent intentional holds as explicit scenes')
             previous = scene['start_frame'] + scene['duration_frames']
             ids.add(scene['id'])
         if scenes and previous != value['duration_frames']:

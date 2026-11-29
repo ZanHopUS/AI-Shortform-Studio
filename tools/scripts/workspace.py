@@ -23,7 +23,30 @@ STATES = {
 MANAGED = {'project.json':'project', 'production/manifest.json':'manifest',
     'assets.json':'assets', 'creative/hooks.json':'hooks', 'creative/style.json':'style',
     'analysis/summary.json':'summary', 'reviews/report.json':'review',
-    'analytics/metrics.json':'analytics'}
+    'analytics/metrics.json':'analytics','creative/brief.json':'brief',
+    'creative/storyboard.json':'storyboard','creative/transcript.json':'transcript',
+    'production/scene-overrides.json':'overrides'}
+
+IMPACTS = {'content': {'A','B','C'}, 'storyboard': {'B','C'},
+           'production': {'C'}, 'metadata': set()}
+
+def apply_impact(data, impact, reason):
+    if impact not in IMPACTS: raise ValueError('Unknown revision impact')
+    old=data['current_revision']
+    data['current_revision']+=1
+    kept=[]
+    for approval in data['approvals']:
+        if approval['gate'] not in IMPACTS[impact] and approval['revision']==old:
+            kept.append({**approval,'revision':data['current_revision'],
+                'carried_from_revision':approval.get('carried_from_revision',old)})
+    data['approvals']=kept
+    data.setdefault('revision_history',[]).append({'revision':data['current_revision'],
+        'impact':impact,'reason':reason,'at':utc()})
+    gates={a['gate'] for a in kept}
+    if data['state'] not in ('DRAFT','ANALYZING'):
+        if 'A' not in gates:data['state']='CREATIVE_REVIEW'
+        elif 'B' not in gates:data['state']='STORYBOARD_REVIEW'
+        elif impact!='metadata':data['state']='PRODUCING'
 
 def project_paths(root, item):
     if isinstance(item,dict):
@@ -68,6 +91,27 @@ class Project:
         data['updated_at'] = utc()
         validate('project', data)
         atomic_json(self.root/'project.json', data)
+
+    def gate_hash(self, gate):
+        import hashlib
+        scopes={'A':['creative/brief.json','creative/hooks.json'],
+                'B':['creative/storyboard.json','creative/style.json','creative/transcript.json'],
+                'C':['production/manifest.json']}
+        documents={}
+        for name in scopes[gate]:
+            path=relative(self.root,name)
+            if path.exists():
+                value=read_json(path)
+                documents[name]={k:v for k,v in value.items() if k not in ('revision','approval','updated_at')}
+        return hashlib.sha256(canonical(documents).encode()).hexdigest()
+
+    def require_approval(self, gate):
+        p=self.data()
+        gates={'A':['A'],'B':['A','B'],'C':['A','B','C']}[gate]
+        for required in gates:
+            if not any(a['gate']==required and a['revision']==p['current_revision'] and
+                       a.get('scope_hash',self.gate_hash(required))==self.gate_hash(required) for a in p['approvals']):
+                raise ValueError('Missing/stale approval '+required)
 
     def checkpoint(self, label):
         documents = {}
@@ -142,12 +186,9 @@ class Project:
         atomic_json(self.root/'production/manifest.json', manifest)
         return self.checkpoint('rollback')
 
-    def revise(self, scene_id=None):
+    def revise(self, scene_id=None, impact='content', reason='revision'):
         p = self.data()
-        p['current_revision'] += 1
-        p['approvals'] = []
-        if p['state'] not in ('DRAFT','ANALYZING'):
-            p['state'] = 'CREATIVE_REVIEW'
+        apply_impact(p,impact,reason)
         if scene_id:
             if not re.fullmatch(r'[a-z0-9-]+',scene_id):
                 raise ValueError('Invalid scene ID')
@@ -158,7 +199,7 @@ class Project:
         atomic_json(self.root/'production/manifest.json',m)
         return self.checkpoint('revision')
 
-    def save_scene(self, scene_id, html, start_frame, duration_frames):
+    def save_scene(self, scene_id, html, start_frame, duration_frames, impact='storyboard'):
         """New immutable HTML version; manifest and project become a new revision."""
         if not re.fullmatch(r'[a-z0-9-]+',scene_id): raise ValueError('Invalid scene ID')
         p=self.data()
@@ -180,8 +221,8 @@ class Project:
         dest=relative(self.root,source);dest.parent.mkdir(parents=True,exist_ok=True)
         # No user media/source file is overwritten.
         with dest.open('x',encoding='utf-8') as stream:stream.write(html)
-        p['current_revision']+=1;p['scene_versions'][scene_id]=version;p['approvals']=[]
-        if p['state'] not in ('DRAFT','ANALYZING'):p['state']='CREATIVE_REVIEW'
+        apply_impact(p,impact,'save scene '+scene_id)
+        p['scene_versions'][scene_id]=version
         self._save(p)
         atomic_json(self.root/'production/manifest.json',m)
         self.checkpoint('scene-version')
@@ -194,7 +235,8 @@ class Project:
         required = {'A':'CREATIVE_REVIEW','B':'STORYBOARD_REVIEW','C':'REVIEWING'}
         if p['state'] != required[gate]:
             raise ValueError('Approval in wrong state')
-        p['approvals'].append({'gate':gate,'actor':actor,'revision':p['current_revision'],'at':utc()})
+        p['approvals'].append({'gate':gate,'actor':actor,'revision':p['current_revision'],'at':utc(),
+                               'scope_hash':self.gate_hash(gate)})
         self._save(p)
         self.checkpoint('approval-'+gate)
 
@@ -205,6 +247,7 @@ class Project:
         gate = {'STORYBOARD_REVIEW':'A','PRODUCING':'B','APPROVED':'C','EXPORTED':'C'}.get(target)
         if gate and not any(a['gate']==gate and a['revision']==p['current_revision'] for a in p['approvals']):
             raise ValueError('Missing revision-bound human approval')
+        if gate:self.require_approval(gate)
         if target=='PUBLISHED' and not manual:
             raise ValueError('Publishing must be manually recorded')
         p['state'] = target

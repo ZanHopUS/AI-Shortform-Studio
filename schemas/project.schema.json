@@ -88,6 +88,14 @@
           "at": {
             "type": "string",
             "format": "date-time"
+          },
+          "carried_from_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
         },
         "required": [
@@ -189,6 +197,40 @@
     "export_version": {
       "type": "integer",
       "minimum": 0
+    },
+    "revision_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "impact": {
+            "enum": [
+              "content",
+              "storyboard",
+              "production",
+              "metadata"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "revision",
+          "impact",
+          "reason",
+          "at"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [

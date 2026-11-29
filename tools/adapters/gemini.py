@@ -90,9 +90,20 @@ def analyze_video(project,source,*,upload_allowed=False,free_confirmed=False,
         'adapter':digest(Path(__file__)),'max_output':config['max_output_tokens']}).encode()).hexdigest()
     cache=relative(project.root,f'cache/gemini/{cache_key}.json')
     if cache.exists():
-        record=validate('summary',read_json(cache))
-        atomic_json(project.root/'analysis/summary.json',record)
-        return record,True
+        from jsonschema.exceptions import ValidationError
+        try:
+            record=validate('summary',read_json(cache))
+            raw=relative(project.root,record['raw_result'])
+            seal=cache.with_suffix('.sha256')
+            intact=(seal.is_file() and seal.read_text().strip()==digest(cache) and
+                record['cache_key']==cache_key and record['input_sha256']==digest(media) and
+                record['model']==model and record['status']=='ok' and
+                raw.is_file() and read_json(raw)==record['findings'])
+            if intact:
+                atomic_json(project.root/'analysis/summary.json',record)
+                return record,True
+        except (OSError,ValueError,KeyError,TypeError,ValidationError):
+            pass
     fallback={'source':'local-fallback','reason':'upload-or-free-tier-not-confirmed',
               'note':'No media interpretation by Gemini in this result.'}
     status='fallback'
@@ -142,6 +153,8 @@ def analyze_video(project,source,*,upload_allowed=False,free_confirmed=False,
         'findings':safe,'uncertainty':['AI observations require human review; quota/billing not verified by API key.'],
         'raw_result':raw,'cache_key':cache_key}
     validate('summary',record)
-    if status=='ok': atomic_json(cache,record)
+    if status=='ok':
+        atomic_json(cache,record)
+        cache.with_suffix('.sha256').write_text(digest(cache),encoding='ascii')
     atomic_json(project.root/'analysis/summary.json',record)
     return record,False
