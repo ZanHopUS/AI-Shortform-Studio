@@ -90,6 +90,12 @@ Unit tests không cần binary/media/model/API key thật (dùng fixture/mocks).
 
 ## Bàn giao
 
+### Batch 2-R: trạng thái phục hồi
+
+`python -m tools.scripts.scene_render --project rest-api-vi --scene 0` tạo source scene 1080×1920 và thử HyperFrames một worker, có watchdog 75 giây và kiểm profile/decode trước khi lưu receipt. Lần thử hiện tại bị kẹt frame 0; cache video, ghép scene và handoff native chưa được xác minh, không chạy lại cùng cấu hình khi điều kiện chưa thay đổi. Cấu hình Chrome tại `config/studio.json`; sửa đường dẫn qua cấu hình portable của máy khi cần.
+
+`tools.adapters.capcut.plan` chỉ mô tả route và chặn CapCut-first/hybrid nếu thiếu bằng chứng capability. `asset_allowed` yêu cầu xác minh miễn phí và quyền trên mọi nền tảng yêu cầu. Không có upload hoặc tạo draft tự động qua adapter này. Xem [CAPCUT_INTEGRATION.md](CAPCUT_INTEGRATION.md) trước khi thao tác.
+
 `output/handoff-<hash>/` chứa Final MP4, mix WAV, SRT, editable source ZIP và checksum manifest. ZIP gồm HTML/GSAP, creative JSON, audio stems và rights ledger; không chứa khóa, font Windows, node_modules hoặc raw requests. Cần local Arial và CLI/runtime tương ứng khi render lại trên máy khác.
 
 CapCut import MP4/WAV/SRT bằng tay; chữ burn-in có sẵn nên tránh chồng thêm SRT nếu không cần. MP4 là bản phẳng, không hứa round-trip layer/effects hoặc tự sửa draft JSON CapCut. Mọi file xuất còn chờ nghiệm thu C. Không publish, commit, push hoặc merge tự động.

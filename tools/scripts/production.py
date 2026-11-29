@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import time
 import zipfile
-from tools.common import ROOT,atomic_json,canonical,digest,executable,read_json,relative,utc
+from tools.common import ROOT,atomic_json,canonical,digest,executable,read_json,relative,settings,utc
 from tools.scripts.workspace import Project
 from tools.validators.contracts import validate
 from tools.adapters.audio import active_mix
@@ -129,8 +129,12 @@ def build(project,profile):
     <script>window.__timelines=window.__timelines||{{}};window.__timelines.main=gsap.timeline({{paused:true}});</script></body></html>'''
     (folder/'index.html').write_text(html,encoding='utf-8')
     atomic_json(folder/'hyperframes.json',{'paths':{'blocks':'compositions','assets':'assets'}})
+    from tools.adapters.media import versions
+    chrome=Path(settings()['chrome'])
     renderkey=hashlib.sha256(canonical({'scenes':scene_hashes,'captions':digest(folder/'compositions/captions.html'),
-        'root':digest(folder/'index.html'),'mix':digest(mix),'cli':'0.9.106','profile':profile}).encode()).hexdigest()
+        'root':digest(folder/'index.html'),'mix':digest(mix),'cli':'0.9.106','profile':profile,
+        'render_options':{'workers':1,'fps':30,'quality':'standard','browser_gpu':False},
+        'chrome_sha256':digest(chrome),'media_versions':versions()}).encode()).hexdigest()
     result={'profile':profile,'folder':folder.relative_to(project.root).as_posix(),'scene_cache_hits':hits,
         'scene_cache_misses':misses,'scene_keys':scene_hashes,'render_key':renderkey,'duration_seconds':duration,
         'cache_scope':'compiled HTML sources; composition render remains full for audio/caption correctness'}
@@ -165,7 +169,7 @@ def run_hyperframes(project,profile,action='render',suffix='',supersample=False)
         raise FileExistsError('Existing render is from another revision; provide a new suffix')
     env=os.environ.copy();env.update({'HYPERFRAMES_NO_TELEMETRY':'1','DO_NOT_TRACK':'1','HYPERFRAMES_SKIP_SKILLS':'1','HYPERFRAMES_NO_UPDATE_CHECK':'1',
         'HYPERFRAMES_FFMPEG_PATH':executable('ffmpeg'),'HYPERFRAMES_FFPROBE_PATH':executable('ffprobe'),
-        'PUPPETEER_EXECUTABLE_PATH':r'C:\Program Files\Google\Chrome\Application\chrome.exe'})
+        'PUPPETEER_EXECUTABLE_PATH':settings()['chrome']})
     command=[shutil.which('node'),str(ROOT/'.agents/skills/hyperframes/scripts/plugin-cli.mjs'),'--cli-version','0.9.106',action,str(folder)]
     if action=='render':
         command+=['--workers','1','--fps','30','--quality','standard','--browser-gpu=false','--output',str(target)]
@@ -174,8 +178,8 @@ def run_hyperframes(project,profile,action='render',suffix='',supersample=False)
     else:command+=['--json']
     import psutil
     logs=ROOT/'artifacts/batch02';logs.mkdir(parents=True,exist_ok=True)
-    started=time.perf_counter();peak=0;cpu={}
-    with (logs/f'{profile}{suffix}-{action}.stdout.log').open('w',encoding='utf-8') as stdout,(logs/f'{profile}{suffix}-{action}.stderr.log').open('w',encoding='utf-8') as stderr:
+    started=time.perf_counter();last_progress=started;last_frame=-1;capture_started=False;peak=0;cpu={}
+    with (logs/f'{profile}{suffix}-{action}.stdout.log').open('w+',encoding='utf-8') as stdout,(logs/f'{profile}{suffix}-{action}.stderr.log').open('w',encoding='utf-8') as stderr:
         process=subprocess.Popen(command,env=env,stdout=stdout,stderr=stderr)
         observer=psutil.Process(process.pid)
         while process.poll() is None:
@@ -187,11 +191,24 @@ def run_hyperframes(project,profile,action='render',suffix='',supersample=False)
                     rss+=member.memory_info().rss;c=member.cpu_times();cpu[member.pid]=c.user+c.system
                 except psutil.Error:pass
             peak=max(peak,rss)
-            if time.perf_counter()-started>900:
+            stdout.flush();position=stdout.tell();stdout.seek(0);progress=stdout.read();stdout.seek(position)
+            if not capture_started and '"code":"start_browsers"' in progress:
+                capture_started=True;last_progress=time.perf_counter()
+            frames=re.findall(r'"code":"capture","done":(\d+)',progress)
+            if frames and int(frames[-1])>last_frame:
+                last_frame=int(frames[-1]);last_progress=time.perf_counter()
+            stalled=action=='render' and capture_started and time.perf_counter()-last_progress>75
+            if stalled or time.perf_counter()-started>900:
                 for member in reversed(members):
                     try:member.terminate()
                     except psutil.Error:pass
-                raise TimeoutError('Render exceeded 15 minutes; logs preserved')
+                try:process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    for member in reversed(members):
+                        try:member.kill()
+                        except psutil.Error:pass
+                    process.wait()
+                raise TimeoutError('Render capture made no progress for 75 seconds; logs preserved' if stalled else 'Render exceeded 15 minutes; logs preserved')
             time.sleep(.1)
     result={**build_info,'output_profile':profile,'supersample':supersample,'action':action,'exit_code':process.returncode,'wall_seconds':time.perf_counter()-started,
         'peak_tree_rss_bytes_sampled':peak,'tree_cpu_seconds_sampled':sum(cpu.values()),'render_cache_hit':False,
@@ -211,11 +228,13 @@ def handoff(project,suffix=''):
     project.require_approval('B')
     final=project.root/'preview'/f'final{suffix}.mp4'
     from tools.validators.media import validate_media
-    qa=validate_media(final,seconds=24,min_foreground_fraction=.02)
+    manifest=read_json(project.root/'production/manifest.json')
+    fps=manifest['profile']['fps']; duration=manifest['duration_frames']*fps['den']/fps['num']
+    qa=validate_media(final,width=manifest['profile']['width'],height=manifest['profile']['height'],fps=f"{fps['num']}/{fps['den']}",seconds=duration,min_foreground_fraction=.02)
     if not qa['passed']:raise ValueError('Failed media QA; handoff is blocked')
     receipt=read_json(final.with_suffix('.render.json'))
     build_info=build(project,'preview' if receipt.get('supersample') else 'final')
-    if receipt['render_key']!=build_info['render_key'] or receipt['sha256']!=digest(final):raise ValueError('Final source/output revision mismatch')
+    if receipt['project_revision']!=project.data()['current_revision'] or receipt['render_key']!=build_info['render_key'] or receipt['sha256']!=digest(final):raise ValueError('Final source/output revision mismatch')
     folder=project.root/'output'/('handoff-'+receipt['sha256'][:12]);folder.mkdir(exist_ok=True)
     shutil.copyfile(final,folder/'rest-api-final.mp4')
     shutil.copyfile(active_mix(project),folder/'mix.wav')

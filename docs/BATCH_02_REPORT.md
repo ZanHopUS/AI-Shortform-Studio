@@ -4,6 +4,15 @@
 
 **Kết quả hiện tại: P4 có storyboard và Gate A/B thật; P5 chưa hoàn tất.** Draft và Preview phục hồi đạt kiểm tra kỹ thuật, Final 1080×1920 bị chặn bởi lỗi capture; handoff hợp lệ và nghiệm thu cuối C còn chờ. Không dùng Final vòng đầu hoặc gói `REJECTED-QA` để nghiệm thu.
 
+## Cập nhật Batch 2-R
+
+- **CapCut: kết nối PASS, workflow draft BLOCKED.** Profile và các phép tìm kiếm vật liệu trả kết quả thực; không có browser tích hợp theo yêu cầu skill chính thức, chưa xác minh phí lưu draft. Người dùng đã cho phép upload và tạo draft miễn phí; chưa upload hoặc tạo draft. Chi tiết khả năng và giấy phép: [CAPCUT_INTEGRATION.md](CAPCUT_INTEGRATION.md).
+- **Native Final: BLOCKED.** Sau khi người dùng giải phóng RAM, thử một composition scene độc lập 1080×1920, 120 frame, một worker. Chrome ghi `captureScreenshot`, `framesCompleted: 0`; watchdog dừng sau 75,125 s. Peak RSS process tree lấy mẫu 1.177.079.808 bytes, CPU cộng dồn lấy mẫu 26,47 s; số liệu không phải RAM độc quyền. Không lặp cấu hình thất bại, không upscale và không ghép video chưa có. Các log/receipt cục bộ nằm trong `projects/rest-api-vi/cache/scene-video/`.
+- **QA/handoff: BLOCKED.** Chưa có Final hợp lệ, chưa thể kiểm 720 frame, full decode, audio/caption, source checksum hoặc tạo handoff đạt QA. Gate C vẫn pending; không sử dụng gói `REJECTED-QA`.
+- **Phần độc lập:** thêm cấu hình Chrome, watchdog, fingerprint render gồm options/Chrome/phiên bản FFmpeg và kiểm revision khi handoff; thêm prototype cache video scene có checksum, chưa được chứng minh cache hit. Adapter CapCut chỉ lập kế hoạch và chặn capability/giấy phép chưa xác minh, không tự gọi cloud.
+- **Tests:** unit Batch 2 hiện có 16/16 và 2/2 test route mới PASS; regression Batch 1 13/13 PASS. Integration 8/9 PASS, 1 FAIL vì thiếu Final, log `artifacts/batch02/integration-batch02r.log`. Không gọi thêm Gemini/TTS; không đo được usage bổ sung.
+- **Hướng xử lý:** cần môi trường Chrome/HyperFrames capture native hoạt động và browser tích hợp CapCut cùng xác nhận thao tác miễn phí. Khi đó kiểm scene, 720 frames, audio/captions và quyền asset trước handoff; không thay đổi A/B hoặc audio gốc.
+
 Trạng thái và benchmark cuối được ghi trong [evidence/batch02-summary.json](evidence/batch02-summary.json). Video và dữ liệu riêng của project ở `projects/rest-api-vi/`; log/ảnh kiểm thử ở `artifacts/batch02/`, đều không đưa vào Git.
 
 ## Phê duyệt thật
