@@ -1,0 +1,7 @@
+{
+  "hyperframes": {"package": "hyperframes", "version": "0.9.106", "scope": ".tools/hyperframes"},
+  "skills": {"source": "heygen-com/hyperframes", "release": "v0.9.106", "names": ["hyperframes", "hyperframes-cli"], "scope": ".agents/skills"},
+  "ffmpeg": {"source": "installed imageio-ffmpeg 0.6.0", "version": "7.1", "scope": ".tools/ffmpeg/bin"},
+  "ffprobe": {"package": "@ffprobe-installer/win32-x64", "package_version": "5.1.0", "binary_version": "2023-02-13-git-2296078397", "scope": ".tools/media"},
+  "asr_model": {"repository": "Systran/faster-whisper-base", "scope": ".tools/models/whisper-base", "device": "cpu", "compute_type": "int8", "threads": 2}
+}

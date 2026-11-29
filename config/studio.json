@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "mode": "balanced",
+  "projects_dir": "projects",
+  "ffmpeg": ".tools/ffmpeg/bin/ffmpeg.exe",
+  "ffprobe": ".tools/ffmpeg/bin/ffprobe.exe",
+  "render_workers": 1,
+  "gemini": {
+    "model": "gemini-3.5-flash-lite",
+    "rpm": 1,
+    "tpm": 12000,
+    "rpd": 3,
+    "max_output_tokens": 512,
+    "timeout_seconds": 45
+  }
+}

@@ -1,5 +1,7 @@
 # P1 — Environment & Integration
 
+> Báo cáo lịch sử P1. HyperFrames/FFprobe đã được phục hồi và Gemini multimodal đã được thử trong [Batch 1](BATCH_01_REPORT.md); giữ nguyên kết quả P1 để đối chiếu.
+
 Ngày kiểm tra: **29/11/2026, Asia/Saigon**. Đã đọc quy tắc `AGENTS.md` và các tài liệu `START_CODEX.md`, `ROADMAP.md`, `MASTER_SPEC.md`. Sau khi tổ chức repository, quy tắc nằm tại root, tài liệu nằm trong `docs/`. Chỉ thực hiện P1.
 
 **Kết quả: hoàn thành kiểm tra và bàn giao P1, gate tích hợp ĐẠT MỘT PHẦN.** Có video thực chạy bằng fallback cục bộ và Gemini API đã trả JSON đúng từ văn bản tổng hợp. Chưa đủ bằng chứng để xác nhận HyperFrames, Gemini multimodal hoặc CapCut timeline hoạt động đầu cuối; FFprobe hiện không dùng được. Không tự chuyển P2.

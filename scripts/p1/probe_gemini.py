@@ -82,7 +82,8 @@ try:
         body = json.loads(response.read())
     if args.model:
         evidence['response'] = body
-        parts = body.get('candidates', [{}])[0].get('content', {}).get('parts', [])
+        candidates = body.get('candidates') or []
+        parts = candidates[0].get('content', {}).get('parts', []) if candidates else []
         output = ''.join(p.get('text','') for p in parts if not p.get('thought'))
         try:
             parsed = json.loads(output)
@@ -119,3 +120,5 @@ if not args.model:
         if 'generateContent' in m['supportedGenerationMethods']]
 summary['evidence'] = str(dest.relative_to(ROOT))
 print(json.dumps(summary, ensure_ascii=False))
+raise SystemExit(0 if evidence.get('http_status') == 200 and
+                 (not args.model or evidence.get('synthetic_json_check') is True) else 1)

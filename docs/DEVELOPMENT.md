@@ -1,5 +1,7 @@
 # Phát triển và kiểm thử P1
 
+> Tài liệu nền P1. Với code hiện tại, dùng [BATCH_01_USAGE.md](BATCH_01_USAGE.md); validator đã chuyển sang FFprobe JSON, mặc định kiểm tra mẫu HyperFrames Batch 1.
+
 ## Phạm vi và môi trường
 
 Chỉ bảo trì nguồn và bằng chứng P1. Các giai đoạn sau trong [ROADMAP.md](ROADMAP.md) cần nghiệm thu riêng.

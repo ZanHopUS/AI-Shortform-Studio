@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi" data-resolution="portrait">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1080, height=1920">
+  <script src="assets/gsap.min.js"></script>
+  <style>
+    @font-face { font-family: StudioVietnamese; src: url('assets/fonts/arialbd.ttf'); font-weight: 700; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 1080px; height: 1920px; overflow: hidden; background: #102238; }
+    #root { position: relative; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-fps="30" data-width="1080" data-height="1920">
+    <div id="motion" class="clip" data-composition-id="motion" data-composition-src="compositions/motion.html" data-start="0" data-duration="6" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"></div>
+    <audio id="test-tone" class="clip" src="assets/tone.wav" data-start="0" data-duration="6" data-track-index="1" data-volume="1"></audio>
+  </div>
+  <script>
+    const tl = gsap.timeline({paused: true});
+    window.__timelines = window.__timelines || {};
+    window.__timelines.main = tl;
+  </script>
+</body>
+</html>

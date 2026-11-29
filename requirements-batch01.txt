@@ -1,0 +1,9 @@
+# Installed and tested; optional ASR is kept in .tools/python-env.
+-r requirements-p1.txt
+jsonschema==4.25.1
+numpy==2.2.6
+scipy==1.18.1
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+av==19.0.2
+onnxruntime==1.32.0

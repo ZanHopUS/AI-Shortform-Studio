@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-shortform-studio.local/schemas/review.schema.json",
+  "title": "review",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "checker": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scene_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "time_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "major",
+              "minor",
+              "info"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "scene_id",
+          "time_seconds",
+          "severity",
+          "evidence",
+          "fix"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "score": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "pass",
+        "fail",
+        "partial"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "revision",
+    "checker",
+    "issues",
+    "score",
+    "status"
+  ],
+  "additionalProperties": false
+}

@@ -1,5 +1,7 @@
 # P1 — bàn giao thủ công, không tự động upload
 
+> Bổ sung: [Batch 1](BATCH_01_REPORT.md) đã thử một upload Gemini được người dùng cho phép; CapCut vẫn manual, chưa thử import/export UI. Các bước bàn giao dưới đây không tự cấp quyền upload mới.
+
 Mẫu tổng hợp không chứa dữ liệu riêng tư: xem đường dẫn cụ thể trong `P1_REPORT.md`.
 Các bước dưới đây là hướng dẫn chờ người thao tác; không phải bằng chứng đã chạy CapCut/Gemini.
 

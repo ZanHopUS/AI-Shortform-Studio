@@ -1,4 +1,6 @@
 # Implementation Roadmap V4.1
+
+Batch 1 (29/11/2026): P1-R/P2/P3 đạt gate kỹ thuật theo [báo cáo](BATCH_01_REPORT.md), chờ nghiệm thu batch. Người dùng cho phép tự chuyển phase trong batch này; P4 trở đi chưa được triển khai.
 Each phase: inspect relevant files, plan small change, implement, run checks, report evidence/blockers, stop for user acceptance. No full P1–P8 execution in one session. P1 is the capability gate; dependencies installed only as needed with permission.
 
 | Phase | Deliverable | Acceptance / gate |

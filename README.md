@@ -2,13 +2,13 @@
 
 Workspace cá nhân trên Windows để sản xuất video dọc tiếng Việt, do Codex điều phối. Ưu tiên xử lý cục bộ, tận dụng công cụ đã cài và không bật dịch vụ trả phí.
 
-**Trạng thái: P1 — Environment & Integration, chờ nghiệm thu.** Video tổng hợp 6 giây đã render và qua QA cục bộ; Gemini đã trả JSON hợp lệ từ văn bản. HyperFrames chưa được cài/kiểm thử, FFprobe đang lỗi và CapCut chưa được thử import/export. Chưa triển khai P2 trở đi.
+**Trạng thái: Batch 1 — P1-R + P2 + P3, chờ nghiệm thu.** HyperFrames đã render video tiếng Việt thật, FFprobe hoạt động, Gemini multimodal đã thử với quyền upload và xác nhận Free Tier. Workspace/contracts, checkpoint/versioning, media adapters/cache/quota guard đã triển khai; regression **13/13 tests**. CapCut vẫn manual; ASR/OCR cần người kiểm tra. Chưa triển khai P4 trở đi.
 
 ## Bắt đầu
 
 1. Đọc [quy tắc làm việc](AGENTS.md), [hướng dẫn P1](docs/START_CODEX.md) và [roadmap](docs/ROADMAP.md).
-2. Xem [báo cáo P1](docs/P1_REPORT.md) để biết kết quả, giới hạn và điều kiện nghiệm thu.
-3. Dùng [hướng dẫn phát triển](docs/DEVELOPMENT.md) để chạy kiểm tra; chỉ làm việc và push trên `dev`.
+2. Xem [báo cáo Batch 1](docs/BATCH_01_REPORT.md) và [evidence](docs/evidence/batch01-summary.json) để biết kết quả và giới hạn.
+3. Dùng [hướng dẫn Batch 1](docs/BATCH_01_USAGE.md) để chạy kiểm tra; chỉ làm việc và push trên `dev` khi được yêu cầu.
 
 ## Cấu trúc repository
 
@@ -36,9 +36,11 @@ Workspace cá nhân trên Windows để sản xuất video dọc tiếng Việt,
     └── probe_gemini.py
 ```
 
-`.env.local` và `artifacts/` chỉ tồn tại cục bộ, không được push. Các thư mục dành cho P2–P8 chưa được tạo.
+Ngoài nguồn P1 ở trên, Batch 1 bổ sung `config/`, `schemas/`, `tools/{scripts,adapters,validators}/`, `tests/`, `examples/hyperframes-p1/` và nền `library/`, `knowledge/`. `requirements-batch01.txt` ghi phiên bản đã thử; `skills-lock.json` ghi Skills chính thức.
 
-## Kết quả đã đo
+`.env.local`, `.tools/`, `.agents/skills/`, `projects/`, media, cache và `artifacts/` chỉ giữ cục bộ, không được push. Chỉ evidence đã lọc thông tin nhạy cảm được đưa vào `docs/evidence/`.
+
+## Baseline P1 (lịch sử)
 
 | Hạng mục | Kết quả P1 |
 |---|---|

@@ -1,5 +1,7 @@
 # Tài liệu
 
+Hiện tại: [Báo cáo Batch 1 — P1-R/P2/P3](BATCH_01_REPORT.md), [cách chạy](BATCH_01_USAGE.md), [evidence](evidence/batch01-summary.json). Chưa triển khai P4.
+
 ## Định hướng và phạm vi
 
 | Tài liệu | Nội dung |
