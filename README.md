@@ -36,7 +36,7 @@ Workspace cá nhân trên Windows để sản xuất video dọc tiếng Việt,
     └── probe_gemini.py
 ```
 
-Ngoài nguồn P1 ở trên, Batch 1 bổ sung `config/`, `schemas/`, `tools/{scripts,adapters,validators}/`, `tests/`, `examples/hyperframes-p1/` và nền `library/`, `knowledge/`. `requirements-batch01.txt` ghi phiên bản đã thử; `skills-lock.json` ghi Skills chính thức.
+Ngoài nguồn P1 ở trên, Batch 1 bổ sung `config/`, `schemas/`, `tools/{scripts,adapters,validators}/`, `tests/`, `examples/hyperframes-p1/` và nền `library/`, `knowledge/`. `requirements-batch01.txt` ghi phiên bản đã thử; `skills-lock.json` ghi Skills chính thức. Đặc tả C01 Music & Emotion đã được duyệt và tình trạng triển khai nằm tại [docs/music](docs/music/MUSIC_MASTER_SPEC.md); không suy ra milestone đã nghiệm thu từ việc duyệt thiết kế.
 
 `.env.local`, `.tools/`, `.agents/skills/`, `projects/`, media, cache và `artifacts/` chỉ giữ cục bộ, không được push. Chỉ evidence đã lọc thông tin nhạy cảm được đưa vào `docs/evidence/`.
 
