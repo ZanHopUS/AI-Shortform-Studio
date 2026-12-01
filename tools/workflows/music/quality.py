@@ -115,6 +115,13 @@ def package(project, output):
     shutil.copyfile(mixed,folder/'mix.wav')
     shutil.copyfile(project.root/'production/captions/music.srt',folder/'captions.srt')
     shutil.copyfile(project.root/'production/captions/music.ass',folder/'captions.ass')
+    assets=read_json(project.root/'assets.json')['assets']
+    credits=['Source credits and use scope',f"Destination: {receipt['destination']}",
+             'Edits may include excerpting, color treatment, motion and audio mixing.']
+    for asset in assets:
+        credits.extend((f"{asset['provenance']} | {asset['license']}",
+                        *asset['restrictions']))
+    (folder/'credits.txt').write_text('\n'.join(credits)+'\n',encoding='utf-8')
     if (project.root/'music/translation.json').exists():
         shutil.copyfile(project.root/'production/captions/translation.srt',folder/'translation.srt')
     storyboard=project.root/'creative'/f"storyboard-r{receipt['revision']}.html"
@@ -128,7 +135,8 @@ def package(project, output):
             z.write(project.root/'production/captions/translation.srt','production/captions/translation.srt')
         sample=project.root/'preview'/f"style-sample-r{receipt['revision']}.png"
         if sample.exists():z.write(sample,'preview/'+sample.name)
-        for asset in read_json(project.root/'assets.json')['assets']:
+        z.write(folder/'credits.txt','credits.txt')
+        for asset in assets:
             origin=relative(project.root,asset['path'])
             if digest(origin)!=asset['sha256']:raise ValueError('Source asset checksum mismatch')
             z.write(origin,asset['path'])
@@ -164,3 +172,47 @@ def verify_handoff(project,folder,record):
     for asset in read_json(project.root/'assets.json')['assets']:
         if digest(relative(project.root,asset['path']))!=asset['sha256']:return False
     return True
+
+
+def record_review(project, output, review):
+    """Record human findings on an exact video and compute MQS only when rated."""
+    project.require_approval('B')
+    path=relative(project.root,output)
+    artifact=digest(path)
+    if review.get('output_sha256')!=artifact or not str(review.get('reviewer','')).strip():
+        raise ValueError('Use the exact reviewed video SHA-256 and reviewer')
+    stages=review.get('checks',{})
+    expected={'QA01','QA02','QA03','QA04','QA05','QA06','QA07','QA08','QA09','QA10'}
+    if set(stages)!=expected:
+        raise ValueError('Review must account for QA01 through QA10')
+    for result in stages.values():
+        if result.get('status') not in ('VERIFIED','PARTIAL','BLOCKED','NOT_TESTED','NOT_APPLICABLE'):
+            raise ValueError('Invalid QA review status')
+        if not isinstance(result.get('evidence'),str) or not result['evidence'].strip():
+            raise ValueError('Every QA item needs an observation or reason')
+    issue_fields={'severity','start_us','end_us','element','evidence','suggestion','status'}
+    for issue in review.get('issues',[]):
+        if (not issue_fields<=set(issue) or not 0<=issue['start_us']<=issue['end_us']
+                or issue['severity'] not in ('critical','major','minor','suggestion')
+                or issue['status'] not in ('open','resolved','accepted')):
+            raise ValueError('Issues require timing, element, severity, evidence, suggestion and status')
+    mode=read_json(project.root/'music/music.json')['mode']
+    score=mqs(mode,review.get('ratings',{}))
+    if score['score'] is not None and any(result['status'] in ('BLOCKED','NOT_TESTED','PARTIAL') for result in stages.values()):
+        raise ValueError('Complete review evidence before assigning a full MQS')
+    published={**review,'mqs':score,'revision':project.data()['current_revision'],'created_at':utc()}
+    target=project.root/'reviews'/f'music-human-{artifact[:16]}.json'
+    if target.exists():
+        raise FileExistsError('Exact-artifact review already exists')
+    atomic_json(target,published)
+    return target
+
+
+def require_no_critical_review_issue(project, output_sha256):
+    path=project.root/'reviews'/f'music-human-{output_sha256[:16]}.json'
+    if path.exists():
+        record=read_json(path)
+        if record['output_sha256']!=output_sha256:
+            raise ValueError('Music review checksum differs from the deliverable')
+        if any(item['severity']=='critical' and item['status']!='resolved' for item in record.get('issues',[])):
+            raise ValueError('Gate C blocked by unresolved Music review findings')

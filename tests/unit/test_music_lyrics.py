@@ -1,4 +1,22 @@
 import unittest
+from tools.workflows.music.lyrics import excerpt, from_vtt
+
+
+class WebVttTests(unittest.TestCase):
+    def test_rolling_captions_and_excerpt(self):
+        vtt=(
+            'WEBVTT\n\n00:00:02.000 --> 00:00:04.000\n<i>Xin chào</i>\n\n'
+            '00:00:03.000 --> 00:00:05.000 align:start\nXin chào\nViệt Nam\n'
+        )
+        value=from_vtt(vtt,'fixture')
+        clip=excerpt(value,2_500_000,2_000_000)
+        self.assertEqual([(x['start_us'],x['end_us'],x['text'],x['words']) for x in clip['segments']],
+                         [(0,500_000,'Xin chào',[]),(500_000,2_000_000,'Việt Nam',[])])
+
+    def test_invalid_timestamp_fails_loudly(self):
+        value='WEBVTT\n\n00:99.000 --> 00:59.000\nInvalid\n'
+        with self.assertRaises(ValueError):
+            from_vtt(value,'fixture')
 from tools.workflows.music.lyrics import check,from_srt,from_lrc,from_ass,to_lrc,untimed_text,karaoke_available,to_srt,offset,split,merge,require_rights,apply_manual_alignment
 from tools.workflows.music.render import ass_caption
 

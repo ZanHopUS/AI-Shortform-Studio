@@ -1,5 +1,30 @@
 # Music Completion — implementation checkpoint
 
+## Master continuation from 77c85c4 · 2026-12-01
+
+**Status PARTIAL.** Song-first reached an actual local handoff with technical QA and user A/B. PT03 and PT04 are prepared for their own reviews. The remaining acceptance steps and provider limits below still apply to A–I.
+
+| Scope | Status | Evidence |
+|---|---|---|
+| Carefree / Song-first | VERIFIED through technical handoff | Resolved Kevin MacLeod’s instrumental recording, downloaded licensed public media, ran Librosa, wrote three different treatments, tried CapCut template discovery, prepared the timeline, recorded user A/B, rendered and packaged. The local video is 16 s, 1920×1080, 30 fps, 480 frames with full decode. Gate C is separate. |
+| Rights and acquisition | VERIFIED for Wikimedia files; PARTIAL elsewhere | Ingest stores checksum, provenance, license, scoped destination and pinned FFprobe metadata. Dedup runs by file contents. Pinterest search observed in integrated browser. SSSPin form observed; no authorized transfer attempted. YTSave challenged by Cloudflare, so downloaded SRT/VTT not verified in this run. |
+| Music Intelligence and captions | PARTIAL | Carefree estimate 95.70 BPM on a 205.14 s recording. BPM, onsets and excerpt energy are estimates. Real VI speech ASR regression works with the installed project Python. Separate stem ducking, sample offsets and cache are tested. VTT cleanup, excerpt mapping, manual translation track and existing SRT/LRC/ASS support are available. Instrumental has no lyric timing. EN singing alignment and stem separation still need reference data and benchmarking. |
+| Creative and render | PARTIAL | Accept custom Codex-authored concepts with evidence, route and exact cut plan. Validate native size, rounded scene frames, transitions, grade and bounded vignette. A 60 fps fixture retained 36 frames across non-frame-aligned scene boundaries. Real motion and conceptual layouts still require viewing. Advanced tracking, masking, speed ramp and broad effects remain unverified. |
+| Execution and QA | PARTIAL | Prepare and advance run checkpoints and human gates, then render, technical QA and package. The fixture confirmed scene cache hits on both unchanged shots after one scene revision. Output encodes the final composition each revision. Manual QA/MQS is recorded separately from measured QA and bound to the output checksum. A Music review with unresolved critical issues blocks Gate C. |
+| Template-based and Hybrid | PARTIAL | CapCut search returned five template results; official preview call succeeded. Verified route is local delivery and optional human import. Template apply, replacement, effects preservation, cloud export and video-layer snapshot operations remain untested. The existing serial text-edit verification is scoped to that operation. |
+| Knowledge Library | VERIFIED on isolated local fixture | Evidence proposals, search, explicit promotion after Gate C and rollback tested. Library lives inside Music projects. Cross-project automatic feedback promotion is outside this evidence. |
+| PT03 / Tide contrast | PARTIAL | Prepared storyboard and 32 s landscape timeline with two licensed 1080p clips and a fade through black. Awaiting project A/B. |
+| PT04 / Water pulse | PARTIAL | Prepared storyboard and 18 s portrait 60 fps timeline with four cuts, grade and restrained accents guided by Librosa. Awaiting project A/B and listening. |
+| PT05 / CapCut | BLOCKED | Five catalog search results, followed by a refined query with no results. Catalog output lacked verified English vocals, rights, price and timing evidence for the requested PT05. Use a CapCut track with confirmed labels and scoped lyrics rights in CapCut, or an authorized source file with human-corrected timing for the local route. |
+
+The Song-first handoff is local under projects/music-song-first-carefree/output/mvp-music-94069e3957c2. SHA-256 94069e3957c2e36651af1877ef48ca3a8faa2c37a782d8c27ff1d500c326450c. Its archive includes source timeline, rights ledger, mixed WAV, caption files and credits. Measured input audio was −22.19 LUFS and −8.29 dBTP. The technical loudness probe measured the file; it did not change its mix. Final encode took 67.547 s with sampled FFmpeg peak RSS 806,273,024 bytes. Lossless scene cache used about 342 MB for the two scenes. This is a single run, so it does not establish general performance.
+
+Sources and scope for the handoff are the creator’s Carefree listing, the specific Wikimedia recording under CC BY 3.0 and Amada44’s footage under CC BY-SA 4.0. Review use stays local with attribution and edit disclosure. [Creator listing](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037) · [Recording](https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Carefree.ogg) · [Footage](https://commons.wikimedia.org/wiki/File:Waves_of_the_sea_(Video).webm) · [ShareAlike](https://creativecommons.org/licenses/by-sa/4.0/)
+
+The project Python ran 78 tests in 60.281 s. 77 passed and the single failure was the existing REST API Final fixture. Draft and Preview recovered files are present. The native Final remains absent after the recorded Chrome capture stall at 0/720 frames. PT01, PT02 and the accepted REST API handoff passed read-only Gate C verification. Resuming the Song-first handoff took 0.214 s and reused its existing files. Project media and working artifacts are local and Git-ignored. [Current usage](music/MUSIC_MVP_USAGE.md) · [Master run evidence](music/evidence/music-master-continuation.json)
+
+## Historical checkpoint on e99ee3f
+
 Date: 2026-12-01 · Branch: `dev` · Start HEAD: `e99ee3f` · Final state: **PARTIAL — not accepted as complete**
 
 The approved A–I scope remains authoritative. This run implemented and tested a bounded set of Music workflow extensions, but evidence and prerequisites do not support an A–I completion claim. PT01 revision 5 and PT02 revision 3 were preserved unchanged. No cost-bearing API, Gemini, TTS, CapCut upload, publish, commit or push was used.

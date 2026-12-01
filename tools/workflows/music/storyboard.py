@@ -5,8 +5,11 @@ from tools.validators.timeline import timeline
 from tools.workflows.music.lyrics import check
 
 
-def generate(project):
-    project.require_approval('A')
+def generate(project, *, proposal=False):
+    if not proposal:
+        project.require_approval('A')
+    elif project.data()['state'] != 'CREATIVE_REVIEW':
+        raise ValueError('Proposal storyboard requires a prepared draft')
     state=project.data();value=timeline(read_json(project.root/'production/timeline.json'),project.root)
     lyrics=check(read_json(project.root/'music/lyrics.json'));music=read_json(project.root/'music/music.json')
     video=next((e for t in value['tracks'] if t['kind']=='video' for e in t['elements']),None)
@@ -35,6 +38,7 @@ def generate(project):
         scenes.append(f'<article><h3>Scene {index} · {start:.2f}–{end:.2f}s</h3><p>Visual: {escape(element["source"])} · motion: {escape(motion)} · grade: {escape(element["params"].get("visual_style","S07"))}</p><p>Lyrics/captions: {escape(" / ".join(captions) or "none")}</p></article>')
     audio=''.join(f'<li>{escape(t["id"])}: '+', '.join(f'{escape(e["params"].get("role","music"))} {e["start_us"]/1e6:.2f}–{e["end_us"]/1e6:.2f}s · {escape(e.get("source",""))}' for e in t['elements'])+'</li>' for t in value['tracks'] if t['kind']=='audio') or '<li>Chưa có stem audio trên timeline</li>'
     page=f'''<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Storyboard {escape(state['id'])}</title><style>body{{font:17px Arial;background:#101d36;color:#f4e4cf;max-width:1000px;margin:auto;padding:24px;line-height:1.5}}img,video{{max-width:100%;max-height:500px}}li{{padding:6px}}small{{color:#c7b7a4}}article,.timeline{{padding:16px;margin:12px 0;background:#172945;border:1px solid #3b5069;border-radius:12px}}.ruler{{display:flex;justify-content:space-between;color:#b9c4d4}}.track{{display:grid;grid-template-columns:160px 1fr;gap:10px;align-items:center;margin:10px 0}}.lane{{position:relative;height:34px;background:#0b1422;border-radius:6px}}.block{{position:absolute;top:3px;bottom:3px;overflow:hidden;white-space:nowrap;font-size:12px;padding:3px;color:#071322;border-radius:4px}}</style><h1>Storyboard · {escape(state['id'])} · r{state['current_revision']}</h1><p>{music['mode']} · {state['profile']['width']}×{state['profile']['height']} · đoạn nhạc {excerpt}</p>{visual}{timeline_html}<h2>Scenes</h2>{''.join(scenes)}<h2>Lời và timing</h2><ol>{items}</ol><h2>Audio stems / SFX</h2><ul>{audio}</ul><p>Đây là bản xem xét, không phải phê duyệt. Word timing chưa được xác minh không được dùng karaoke.</p></html>'''
-    dest=project.root/'creative'/f"storyboard-r{state['current_revision']}.html"
+    prefix='storyboard-proposed' if proposal else 'storyboard'
+    dest=project.root/'creative'/f"{prefix}-r{state['current_revision']}.html"
     if dest.exists():raise FileExistsError('Storyboard exists; preserve prior review artifact')
     dest.write_text(page,encoding='utf8');return dest

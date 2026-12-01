@@ -36,7 +36,7 @@ def analyze(project, source, kind, options=None):
     elif kind=='keyframes': result=media.keyframes(path,output/'frames')
     elif kind=='scenes': result=media.scenes(path,**options)
     elif kind=='beats': result=media.beats(path)
-    elif kind=='asr': result=media.asr(path,model)
+    elif kind=='asr': result=media.asr(path,model,language=options.get('language','vi'))
     elif kind=='reference': result=media.reference(path)
     else: raise ValueError('Unknown analysis type')
     raw=(output/'result.json').relative_to(project.root).as_posix()

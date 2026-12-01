@@ -39,7 +39,8 @@ TRANSITIONS={
 VFX={
     'grain':{'status':'not_tested'},'light-leak':{'status':'not_tested'},'glow':{'status':'partial:ASS blur only'},
     'rain':{'status':'not_tested'},'particles':{'status':'not_tested'},'motion-blur':{'status':'not_tested'},
-    'glitch-rgb':{'status':'not_tested'},'lens-flare':{'status':'not_tested'},'vignette':{'status':'not_tested'},
+    'glitch-rgb':{'status':'not_tested'},'lens-flare':{'status':'not_tested'},
+    'vignette':{'status':'implemented:bounded scene angle','backend':'ffmpeg:vignette'},
     'double-exposure':{'status':'not_tested'},'audio-spectrum':{'status':'not_tested'},
 }
 

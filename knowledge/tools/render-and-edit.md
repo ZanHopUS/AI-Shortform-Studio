@@ -31,3 +31,11 @@ Updated 2026-12-01. Full capability and evidence tables: [Final Tool Capability 
 ## Interchange rule
 
 Studio Unified Timeline remains source of truth. CapCut gets user-imported MP4/WAV/SRT/source bundle. A flattened MP4 does not preserve HTML/GSAP layers. CapCut snapshot operations are serial only: fetch current version, reconcile, push once; on stale/conflict re-fetch and never overwrite blindly.
+
+## Song-first production observations
+
+- Pinterest search returned beach references in the integrated browser. Treat pin media as reference until source rights are known.
+- SSSPin displayed its download form. Authorized pin download is **NOT_TESTED**. The YTSave Cloudflare verification page blocked interactive download and subtitle export in this session.
+- The verified fallback downloaded public track and footage files from Wikimedia Commons and recorded their source licenses and checksums with pinned FFprobe.
+- The official CapCut search and preview tools returned success on the Carefree brief with five results. Price, application, media replacement and export remain **NOT_TESTED**. PT05 catalog entries returned preview indicators and native references. English vocals, free use, subtitle rights and local acquisition remain unverified.
+- Native Music rendering produced 1920×1080/30 fps for the licensed Song-first project. In the 60 fps fixture, editing scene 2 reused scenes 1 and 3 from the scene cache.

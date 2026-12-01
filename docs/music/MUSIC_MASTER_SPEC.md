@@ -170,3 +170,11 @@ Source: https://github.com/ZanHopUS/AI-Shortform-Studio/tree/dev (snapshot above
 
 ## I — Approved prototype and acceptance plan
 See MUSIC_IMPLEMENTATION_ROADMAP.md. Five prototypes PT01–PT05; PT01/PT02 first; real video and human QA required. Scope acceptance distinct from individual video Gate C. Full capability completion cannot be inferred from five prototypes alone: maintain catalog coverage and evidence per effect/format/mode/profile. No tests silently skipped; pre-existing failure tracked separately. User approved A–I, accepted MH01 with blockers, and authorized MH02–MH08 continuously; video Gate A/B/C and final Music Completion acceptance remain explicit. CapCut and HyperFrames capabilities are verified individually, not inferred from native FFmpeg. Current run status is in MUSIC_COMPLETION_REPORT.md.
+
+## Master implementation extension
+
+Music accepts a song title, reference URL, authorized audio, visual media, example video or creative brief individually or in combination. Codex resolves the recording and its version, checks the original source and intended use rights, prioritizes legitimate timed subtitles, analyzes authorized audio and produces three context-specific treatments. Treatments may use original layouts or edits outside the effect catalog. Each treatment records observed inputs and distinguishes creative interpretation from measurement.
+
+Pinterest supports reference discovery. SSSPin and YTSave are optional browser handoffs only when the source and method permit the download. Creator downloads, licensed stock libraries and Wikimedia Commons can supply alternatives. Ingest records author, source, rights, checksum and pinned FFprobe metadata. Applying a CapCut template, editing a cloud draft and exporting each require evidence and cost checks.
+
+The Studio timeline remains authoritative through local review. Custom Creative runs on the verified local engine. Template-based and Hybrid Creative use a separate handoff, with user import or editing when native application is unavailable. Reusable Music knowledge records link evidence to the accepted output and require explicit human promotion. Keep source, working files and approval receipts local.

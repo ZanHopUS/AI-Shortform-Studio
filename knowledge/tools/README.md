@@ -20,4 +20,5 @@ Taxonomy: **VERIFIED** = operation đã chạy và có output kiểm tra; **PART
 - Batch 1–3: `docs/evidence/batch0{1,2,3}-summary.json`
 - MH01/Music MVP: `docs/music/evidence/{mh01-summary,music-mvp-summary}.json`
 - Tool audit và CapCut: `docs/evidence/{tool-capability-audit-2026-12-01,capcut-expanded-verification-2026-12-01}.json`
+- Triển khai Music Song-first, FFmpeg scene cache và provider checks theo tác vụ: [music-master-continuation.json](../../docs/music/evidence/music-master-continuation.json).
 - Các report lịch sử giữ nguyên; kết luận mới nhất ở báo cáo Final.

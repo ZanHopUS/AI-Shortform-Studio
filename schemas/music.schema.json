@@ -41,6 +41,17 @@
     "workflow_mode": {
       "enum": ["Quick", "Balanced", "Creative Pro"]
     },
+    "target_lufs": {"type": "number", "minimum": -30, "maximum": -10},
+    "creative_direction": {
+      "type": "object",
+      "required": ["title", "treatment", "route"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "treatment": {"type": "string", "minLength": 1},
+        "route": {"enum": ["custom", "template", "hybrid"]}
+      },
+      "additionalProperties": false
+    },
     "rights": {
       "type": "array",
       "items": {

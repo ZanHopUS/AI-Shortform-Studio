@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-01",
+  "branch": "dev",
+  "base_commit": "77c85c4242dcf7683328d6d25530bc7976b0cae9",
+  "status": "PARTIAL",
+  "regression": {
+    "command": ".tools/python-env/Scripts/python.exe -m unittest discover -s tests -t . -p test_*.py",
+    "total": 78,
+    "passed": 77,
+    "failures": 1,
+    "errors": 0,
+    "wall_seconds": 60.281,
+    "failure": "tests.integration.test_batch02.Batch02Integration.test_approved_production_exports_and_receipts",
+    "cause": "Draft and Preview recovered files are present; final-recovered.mp4 at 1080x1920 is absent after the previously recorded HyperFrames 0/720-frame capture stall.",
+    "local_log": "artifacts/music-completion/regression.txt"
+  },
+  "song_first": {
+    "status": "VERIFIED_THROUGH_TECHNICAL_HANDOFF",
+    "project": "music-song-first-carefree",
+    "title": "The tide resets",
+    "recording": "Carefree — Kevin MacLeod",
+    "instrumental": true,
+    "tempo_bpm_estimate": 95.703125,
+    "recording_duration_seconds": 205.139592,
+    "original_licenses": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Carefree.ogg",
+        "license": "CC BY 3.0",
+        "sha256": "db0a84e0d405a3ff0b003b1d2b10d54bb439bdea0047d09f15e89d10d5062ae0"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Waves_of_the_sea_(Video).webm",
+        "license": "CC BY-SA 4.0",
+        "sha256": "5b17318a7d65c88a48847b71c1259aa4a52cb03f6e676c146608ee02a609f464"
+      }
+    ],
+    "destination": "internal-test",
+    "gate_a": "USER_APPROVED",
+    "gate_b": "USER_APPROVED",
+    "gate_c": "PENDING",
+    "storyboard_sha256": "83138b16bfcd4ac6182c1e2387408bfb2533c812e453c08f342c7d3cc5d0f8c0",
+    "output": "projects/music-song-first-carefree/output/mvp-music-94069e3957c2/video.mp4",
+    "output_sha256": "94069e3957c2e36651af1877ef48ca3a8faa2c37a782d8c27ff1d500c326450c",
+    "dimensions": [1920, 1080],
+    "fps": "30/1",
+    "frames": 480,
+    "seconds": 16,
+    "technical_qa": true,
+    "full_decode": true,
+    "contact_sheet": "artifacts/music-completion/carefree-contact.png",
+    "lufs_in": -22.19,
+    "dbtp_in": -8.29,
+    "final_encode_seconds": 67.547,
+    "peak_ffmpeg_rss_sampled_bytes": 806273024,
+    "scene_cache_bytes": 341487834,
+    "verified_handoff_resume_seconds": 0.214
+  },
+  "prototypes": {
+    "PT01": {"status": "EXISTING_GATE_C_VALID", "output_sha256": "4d885647744392e6bd08c90a22720186759bdaa9428635456647d0c7283aed4d"},
+    "PT02": {"status": "EXISTING_GATE_C_VALID", "output_sha256": "3d5d46f6fe4a942496c826065b504a83029404a0550a88d5174cb61eb88b9138"},
+    "PT03": {"status": "AWAITING_GATE_A_B", "project": "music-pt03-tide-contrast", "storyboard_sha256": "7ec84c57f6f15f7ee80d87f2fbcd3b9b61ee08d4f5fdfb4bbd38f3a0d733b783"},
+    "PT04": {"status": "AWAITING_GATE_A_B", "project": "music-pt04-water-pulse", "storyboard_sha256": "1624f4b7db5aaf2b22c704c995281a9425ee0354583da2c2270c9c0681fef18a"},
+    "PT05": {"status": "BLOCKED", "reason": "CapCut English sung vocal identity, price, local or platform rights, lyric display scope and timing ground truth not verified."},
+    "rest_api_vi": {"status": "EXISTING_GATE_C_VALID", "native_final_fixture": "BLOCKED"}
+  },
+  "provider_evidence": {
+    "pinterest": "VERIFIED_TEXT_SEARCH_IN_IN_APP_BROWSER",
+    "ssspin": "PARTIAL_FORM_OBSERVED_DOWNLOAD_NOT_TESTED",
+    "ytsave": "BLOCKED_CLOUDFLARE_SECURITY_VERIFICATION",
+    "wikimedia_commons": "VERIFIED_OFFICIAL_ORIGINAL_MEDIA_FILE_DOWNLOAD_AND_LOCAL_INGEST",
+    "capcut_template_search": {"status": "VERIFIED_DISCOVERY", "total": 5, "official_preview_result": "succeeded", "apply": "NOT_TESTED"},
+    "capcut_music": {"status": "PARTIAL", "first_query_candidates": 5, "refined_query_candidates": 0, "english_vocals_confirmed": false, "upload_state": "UNKNOWN"},
+    "hyperframes_current_capture": "BLOCKED_UNCHANGED",
+    "speech_asr": {"status": "VERIFIED_VI_SPEECH_FIXTURE", "faster_whisper": "1.2.1", "ctranslate2": "4.9.1", "python": ".tools/python-env/Scripts/python.exe", "singing_benchmark": "NOT_TESTED"}
+  },
+  "fixture_evidence": {
+    "scene_frames_60fps": [12,13,11],
+    "revised_scene_cache_hits": [true,false,true],
+    "audio_samples_2s_48k": 96000,
+    "ducking_and_post_voice_music": "VERIFIED_BY_SPECTRAL_TEST",
+    "webvtt_excerpt_mapping": "VERIFIED_BY_UNIT_TEST",
+    "library_promote_search_rollback": "VERIFIED_ON_ISOLATED_FIXTURE",
+    "mqs": "NO_HUMAN_SCORES_COLLECTED"
+  },
+  "capcut_uploads": 0,
+  "gemini_requests": 0,
+  "publish_actions": 0,
+  "git_commit_push_merge": false
+}

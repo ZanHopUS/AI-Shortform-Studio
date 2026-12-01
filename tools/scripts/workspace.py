@@ -330,7 +330,8 @@ class Project:
                 if (record.get('revision') == p['current_revision'] and record.get('technical_qa', {}).get('passed') is True
                     and video.is_file() and record.get('files', {}).get('video.mp4') == digest(video)):
                     if p.get('workflow')=='music':
-                        from tools.workflows.music.quality import verify_handoff
+                        from tools.workflows.music.quality import verify_handoff,require_no_critical_review_issue
+                        require_no_critical_review_issue(self,record['files']['video.mp4'])
                         try:verified=verify_handoff(self,path.parent,record)
                         except (ValueError,OSError,KeyError):verified=False
                     else:

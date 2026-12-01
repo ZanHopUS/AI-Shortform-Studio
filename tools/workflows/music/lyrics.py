@@ -1,6 +1,7 @@
 """Parse user-authorized captions; absent timings never become invented karaoke."""
 import re
 import copy
+from html import unescape
 from tools.common import digest,relative
 from tools.validators.narration import tokens
 from tools.validators.contracts import validate
@@ -46,6 +47,73 @@ def from_srt(text,project_id,revision=1,language='vi'):
     return check({'schema_version':'1.0','project_id':project_id,'revision':revision,'language':language,'source':'user-provided SRT','segments':out})
 
 
+def from_vtt(text, project_id, revision=1, language='vi'):
+    """Import WebVTT cues and normalize common rolling-caption duplicates."""
+    blocks = re.split(r'\n[ \t]*\n', text.strip().replace('\r\n', '\n'))
+    if not blocks[0].startswith('WEBVTT'):
+        raise ValueError('Missing WEBVTT header')
+
+    def timestamp(value):
+        match = re.fullmatch(r'(?:(\d+):)?([0-5]\d):([0-5]\d)\.(\d{3})', value)
+        if not match:
+            raise ValueError(f'Invalid WebVTT timestamp: {value}')
+        hours, minutes, seconds, millis = (int(part or 0) for part in match.groups())
+        return ((hours*60+minutes)*60+seconds)*1_000_000+millis*1000
+
+    segments = []
+    for block in blocks[1:]:
+        lines = block.splitlines()
+        if not lines or lines[0].split()[0] in ('NOTE', 'STYLE', 'REGION'):
+            continue
+        timing = 0 if '-->' in lines[0] else 1
+        if timing >= len(lines) or '-->' not in lines[timing]:
+            raise ValueError('Missing WebVTT cue timing')
+        left, right = lines[timing].split('-->', 1)
+        start, end = timestamp(left.strip()), timestamp(right.strip().split(' ', 1)[0])
+        if end <= start or (segments and start < segments[-1]['start_us']):
+            raise ValueError('Invalid or out-of-order WebVTT cue')
+        body = unescape(re.sub(r'<[^>]*>', '', '\n'.join(lines[timing+1:]))).strip()
+        body = '\n'.join(dict.fromkeys(line.strip() for line in body.splitlines() if line.strip()))
+        if not body:
+            continue
+        if segments and start <= segments[-1]['end_us']:
+            previous = segments[-1]
+            if body == previous['text']:
+                previous['end_us'] = max(previous['end_us'], end)
+                continue
+            if body.startswith(previous['text']+'\n'):
+                body = body[len(previous['text'])+1:]
+            if start < previous['end_us']:
+                if start == previous['start_us']:
+                    raise ValueError('Ambiguous simultaneous WebVTT cues require correction')
+                previous['end_us'] = start
+        segments.append({'id':f'line-{len(segments)+1}', 'start_us':start, 'end_us':end,
+                         'text':body, 'timing_source':'imported', 'words':[]})
+    if not segments:
+        raise ValueError('No WebVTT cues with text')
+    return check({'schema_version':'1.0', 'project_id':project_id, 'revision':revision,
+                  'language':language, 'source':'user-provided VTT', 'segments':segments})
+
+
+def excerpt(document, start_us, duration_us):
+    """Map full-song captions to clip time. A partially cut word loses karaoke eligibility."""
+    if start_us < 0 or duration_us <= 0:
+        raise ValueError('Invalid transcript excerpt')
+    result = copy.deepcopy(check(document))
+    end_us = start_us + duration_us
+    result['segments'] = [line for line in result['segments']
+                          if line['start_us'] < end_us and line['end_us'] > start_us]
+    for line in result['segments']:
+        if line['start_us'] < start_us or line['end_us'] > end_us:
+            line['words'] = []
+        line['start_us'] = max(start_us, line['start_us']) - start_us
+        line['end_us'] = min(end_us, line['end_us']) - start_us
+        for word in line['words']:
+            word['start_us'] -= start_us
+            word['end_us'] -= start_us
+    return check(result)
+
+
 def karaoke_available(document):
     evidence=document.get('alignment_evidence',{})
     if evidence.get('method') not in ('human-verified','forced-alignment-human-verified') or not evidence.get('verified_by','').strip():return False
@@ -74,46 +142,57 @@ def apply_manual_alignment(document, word_map, *, verified_by, audio_path=None, 
     return check(result)
 
 
-def import_transcript(project, source, *, format, language, permission, destinations, typography='T01'):
+def import_transcript(project, source, *, format, language, permission, destinations,
+                      typography='T01', source_start_us=None, translation=False):
     """Import corrected user-owned SRT/LRC/ASS, revise approvals, and sync lyric track."""
     from tools.common import atomic_json,digest,read_json,relative
     from tools.validators.timeline import timeline
     from tools.workflows.music.core import sync_manifest
     if project.data().get('workflow')!='music':raise ValueError('Music project required')
-    if format not in ('srt','lrc','ass'):raise ValueError('Supported transcript formats: srt, lrc, ass')
+    if format not in ('srt','vtt','lrc','ass'):raise ValueError('Supported transcript formats: srt, vtt, lrc, ass')
     if not isinstance(permission,str) or not permission.strip() or not destinations or any(not isinstance(x,str) or not x.strip() for x in destinations):
         raise ValueError('Lyrics permission and destination scopes are required')
     validate_selection(typography=typography)
     source_path=relative(project.root,source);raw=source_path.read_text(encoding='utf-8-sig')
     next_revision=project.data()['current_revision']+1
+    old_timeline=read_json(project.root/'production/timeline.json')
+    duration_us=old_timeline['duration_us']
     if format=='srt':document=from_srt(raw,project.data()['id'],next_revision,language)
+    elif format=='vtt':document=from_vtt(raw,project.data()['id'],next_revision,language)
     elif format=='ass':document=from_ass(raw,project.data()['id'],next_revision,language)
     else:
-        value=timeline(read_json(project.root/'production/timeline.json'),project.root)
-        document=from_lrc(raw,project.data()['id'],value['duration_us'],next_revision,language)
+        document=from_lrc(raw,project.data()['id'],duration_us+(source_start_us or 0),next_revision,language,
+                          clip_at_end=source_start_us is not None)
+    if source_start_us is not None:
+        document=excerpt(document,source_start_us,duration_us)
+    if not document['segments'] or document['segments'][-1]['end_us']>duration_us:
+        raise ValueError('Transcript does not fit the selected excerpt')
     document['source']=source_path.relative_to(project.root).as_posix()
     document['source_sha256']=digest(source_path)
     document['rights']={'permission':permission.strip(),'destinations':sorted(set(destinations))}
     # Current renderer consumes one primary lyric text track and an optional translation track.
-    old_timeline=read_json(project.root/'production/timeline.json')
+    text_id='translation' if translation else 'lyrics'
     unsupported=[t['id'] for t in old_timeline['tracks'] if t['kind']=='text' and t['id'] not in ('lyrics','translation')]
-    if unsupported:raise ValueError('Preserve separate text tracks before importing lyrics: '+', '.join(unsupported))
-    project.revise(impact='content',reason='import corrected '+format+' transcript')
-    current=project.data()['current_revision'];document['revision']=current
-    value=read_json(project.root/'production/timeline.json');value['revision']=current
-    value['tracks']=[t for t in value['tracks'] if not (t['kind']=='text' and t['id']=='lyrics')]
+    if unsupported and not translation:
+        raise ValueError('Preserve separate text tracks before importing lyrics: '+', '.join(unsupported))
+    value=copy.deepcopy(old_timeline)
+    value['revision']=next_revision
+    value['tracks']=[t for t in value['tracks'] if not (t['kind']=='text' and t['id']==text_id)]
     if document['segments']:
-        value['tracks'].append({'id':'lyrics','kind':'text','elements':[{
-            'id':line['id'],'start_us':line['start_us'],'end_us':line['end_us'],'source_start_us':0,
+        value['tracks'].append({'id':text_id,'kind':'text','elements':[{
+            'id':f"translation-{line['id']}" if translation else line['id'],
+            'start_us':line['start_us'],'end_us':line['end_us'],'source_start_us':0,
             'speed_num':1,'speed_den':1,'dependencies':[],
             'params':{'text':line['text'],'typography':typography,'timing_source':line['timing_source']}}
             for line in document['segments']]})
     validate('lyrics',document);timeline(value,project.root)
-    atomic_json(project.root/'music/lyrics.json',document);atomic_json(project.root/'production/timeline.json',value)
+    project.revise(impact='content',reason='import corrected '+format+' transcript')
+    name='music/translation.json' if translation else 'music/lyrics.json'
+    atomic_json(project.root/name,document);atomic_json(project.root/'production/timeline.json',value)
     if any(t['kind']=='video' and t['elements'] for t in value['tracks']):sync_manifest(project)
     project.checkpoint('lyrics-import-'+format)
-    return {'revision':current,'source_sha256':document['source_sha256'],'segments':len(document['segments']),
-            'karaoke_available':karaoke_available(document),'path':'music/lyrics.json'}
+    return {'revision':next_revision,'source_sha256':document['source_sha256'],'segments':len(document['segments']),
+            'karaoke_available':karaoke_available(document),'path':name}
 
 
 def require_rights(document,destination):
@@ -123,7 +202,7 @@ def require_rights(document,destination):
         raise ValueError('Lyrics display rights not verified for destination')
 
 
-def from_lrc(text,project_id,duration_us,revision=1,language='vi'):
+def from_lrc(text,project_id,duration_us,revision=1,language='vi',*,clip_at_end=False):
     rows=[]
     for line in text.splitlines():
         match=re.match(r'^\[(\d+):(\d{2})(?:\.(\d{1,3}))?\](.*)$',line.strip())
@@ -132,6 +211,8 @@ def from_lrc(text,project_id,duration_us,revision=1,language='vi'):
         if second>=60:raise ValueError('Invalid LRC timestamp')
         start=(int(minute)*60+second)*1_000_000+int((fraction or '').ljust(3,'0'))*1000
         rows.append((start,content.strip()))
+    if clip_at_end:
+        rows=[row for row in rows if row[0]<duration_us]
     if not rows or rows!=sorted(rows) or len({a for a,_ in rows})!=len(rows) or rows[-1][0]>=duration_us:
         raise ValueError('LRC needs ordered unique timestamps before known duration')
     segments=[{'id':f'line-{i+1}','start_us':start,'end_us':rows[i+1][0] if i+1<len(rows) else duration_us,

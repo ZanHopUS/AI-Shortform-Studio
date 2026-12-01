@@ -8,6 +8,8 @@ Complete all remaining approved A–I scope across MH02–MH08 continuously, che
 
 ## Implement only what evidence supports
 
+For song-first requests, resolve the title and recording, then prefer authorized creator or stock downloads. Use the isolated workspace Python at .tools/python-env. Prepare a context-specific brief, three treatments and a reviewable timeline from licensed assets. Use timed SRT/VTT first and optional offline ASR as a draft. Run the gated production coordinator and record separate evidence for CapCut discovery, application, collaborative editing and export.
+
 1. Reuse Unified Timeline, workspace contracts, schemas, checkpoints, cache, approvals, creative and QA scripts. Do not add a database, server, framework, agent, editor, render engine, or duplicate skill.
 2. Keep Studio as the single source of truth before external handoff. Make all time mapping explicit and deterministic. Export MP4/WAV/SRT and editable source. A flattened MP4 must never be presented as a CapCut layer-preserving project.
 3. Use FFmpeg/FFprobe 7.1 / 2023 pinned project executables by absolute path. Never call bare `ffmpeg`/`ffprobe` in this environment. Validate metadata, exact frame count/profile, full decode, audio non-silence/peak and output checksum. Record source resolution truthfully; no implicit upscale.

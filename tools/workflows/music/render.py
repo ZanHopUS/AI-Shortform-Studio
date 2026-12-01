@@ -4,6 +4,7 @@ import hashlib
 import re
 import subprocess
 import time
+import tempfile
 from pathlib import Path
 from tools.common import atomic_json, canonical, digest, executable, read_json, relative, utc
 from tools.adapters import media
@@ -133,6 +134,7 @@ def render(project, *, destination='tiktok'):
         raise ValueError('Video scenes must continuously cover the approved timeline without gaps')
     from tools.workflows.music.analysis import require_rights
     visual_records=[]
+    metadata_by_path={}
     for shot in visual:
         shot_path=relative(project.root,shot['source'])
         if shot['speed_num']!=shot['speed_den']:raise ValueError('Visual speed edits not supported by the native renderer')
@@ -140,11 +142,14 @@ def render(project, *, destination='tiktok'):
         if not shot_asset or digest(shot_path)!=shot_asset['sha256']:raise ValueError('Visual asset checksum/rights ledger mismatch')
         if not shot_asset['permission'] or not shot_asset['license']:raise ValueError('Visual permission/license required')
         if shot_asset['provenance']!='Locally generated synthetic artwork':require_rights(project,shot_asset['id'],destination)
-        shot_info=media.metadata(shot_path);shot_video=next((s for s in shot_info['streams'] if s['codec_type']=='video'),None)
+        if shot_path not in metadata_by_path:
+            metadata_by_path[shot_path]=media.metadata(shot_path,count_frames=False)
+        shot_info=metadata_by_path[shot_path]
+        shot_video=next((s for s in shot_info['streams'] if s['codec_type']=='video'),None)
         if not shot_video:raise ValueError('Video scene has no video stream')
         visual_records.append((shot,shot_path,shot_info,shot_video))
     element,source,info,v=visual_records[0]
-    multi_scene=len(visual_records)>1
+    multi_scene=len(visual_records)>1 or any(shot['params'].get('visual_fx') for shot in visual)
     w,h=state['profile']['width'],state['profile']['height']
     fit=element['params'].get('fit','exact')
     if multi_scene and any(shot['params'].get('fit','exact')!='exact' for shot,_,_,_ in visual_records):
@@ -159,9 +164,9 @@ def render(project, *, destination='tiktok'):
         if not bgasset or digest(background)!=bgasset['sha256'] or not bgasset['permission'] or not bgasset['license']:
             raise ValueError('Canvas asset not verified')
         if bgasset['provenance']!='Locally generated synthetic artwork':require_rights(project,bgasset['id'],destination)
-        bginfo=media.metadata(background);bgvideo=next(s for s in bginfo['streams'] if s['codec_type']=='video')
+        bginfo=media.metadata(background,count_frames=False);bgvideo=next(s for s in bginfo['streams'] if s['codec_type']=='video')
         if (bgvideo['width'],bgvideo['height'])!=(w,h):raise ValueError('Canvas must match native output profile')
-    if len(audio)==1:
+    if len(audio)==1 and 'target_lufs' not in settings and 'creative_direction' not in settings:
         music,_=mix(project,destination=destination)
     else:
         clips=[]
@@ -175,7 +180,8 @@ def render(project, *, destination='tiktok'):
                 'gain_db':fades.get('gain_db',-3.1 if role=='music' else 0),
                 'fade_in_us':fades.get('fade_in_us',track.get('fade_in_us',0) if role=='music' else 0),
                 'fade_out_us':fades.get('fade_out_us',track.get('fade_out_us',0) if role=='music' else 0)})
-        music,_=mix_clips(project,clips,duration_us=value['duration_us'],destination=destination)
+        music,_=mix_clips(project,clips,duration_us=value['duration_us'],destination=destination,
+                         target_lufs=settings.get('target_lufs'))
     cap=project.root/'production/captions/music.ass';cap.parent.mkdir(parents=True,exist_ok=True)
     margins={e['params'].get('bottom_margin_ratio',.16) for e in displayed}
     if len(margins)>1:raise ValueError('MVP renderer requires a single caption placement')
@@ -195,7 +201,6 @@ def render(project, *, destination='tiktok'):
     if multi_scene:
         from tools.workflows.music.composition import compile_sequence
         scene_plan=compile_sequence(project.root,visual,width=w,height=h,fps=fps)
-        args+=scene_plan['input_args'];music_input=len(visual_records);args+=['-i',str(music)]
     else:
         if is_image:
             if element['source_start_us']!=0:raise ValueError('Still image source offset must be zero')
@@ -212,6 +217,7 @@ def render(project, *, destination='tiktok'):
     font_files={'Arial':Path('C:/Windows/Fonts/arial.ttf'),'Georgia':Path('C:/Windows/Fonts/georgiai.ttf')}
     font_hashes={name:digest(font_files[name]) for name in sorted({TYPOGRAPHY[t]['font'] for t in text_styles})}
     inputs={'timeline':digest(project.root/'production/timeline.json'),'lyrics':digest(project.root/'music/lyrics.json'),
+            'destination':destination,'composition':digest(Path(__file__).with_name('composition.py')),
             'translation':digest(translation_path) if translation else None,
             'source':digest(source),'audio':digest(music),'caption':digest(cap),'renderer':digest(Path(__file__)),
             'scene_sources':scene_plan['scenes'] if scene_plan else None,
@@ -234,8 +240,13 @@ def render(project, *, destination='tiktok'):
     if read_json(project.root/'music/music.json')['mode']=='M04' and not multi_scene:
         events=[e for t in by_kind['event'] for e in t['elements']];filters.append(beat_accent(events))
     filters.append('ass=production/captions/music.ass')
+    scene_cache_hits=[]
     if multi_scene:
-        graph=scene_plan['filter_complex']+f";[sequence]{','.join(filters)}[vout]"
+        from tools.workflows.music.composition import materialize_scenes
+        scene_inputs,scene_graph,scene_cache_hits=materialize_scenes(project.root,scene_plan['scene_jobs'],fps=fps)
+        args+=scene_inputs+['-i',str(music)]
+        music_input=len(visual_records)
+        graph=scene_graph+f";[sequence]{','.join(filters)}[vout]"
         if read_json(project.root/'music/music.json')['mode']=='M04':
             events=[e for t in by_kind['event'] for e in t['elements']]
             accent=beat_accent(events)
@@ -244,12 +255,13 @@ def render(project, *, destination='tiktok'):
     elif background:
         args+=['-filter_complex','[2:v][0:v]overlay=(W-w)/2:(H-h)/2:shortest=1,'+','.join(filters)+'[v]','-map','[v]','-map','1:a:0']
     else:args+=['-map','0:v:0','-map','1:a:0','-vf',','.join(filters)]
-    args+=['-t',str(duration),'-r',fps_text,'-c:v','libx264','-preset','medium','-crf','18','-threads','1','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-b:a','192k','-movflags','+faststart','-progress','pipe:1','-nostats',str(output)]
+    args+=['-t',str(duration),'-r',fps_text,'-c:v','libx264','-preset','medium','-crf','18','-threads','1','-pix_fmt','yuv420p','-c:a','aac','-ar','48000','-b:a','192k','-movflags','+faststart','-progress','pipe:1','-nostats']
     import psutil
     if psutil.virtual_memory().available<1024**3:raise RuntimeError('Insufficient free RAM before render')
+    stage=Path(tempfile.mkdtemp(prefix='.music-render-',dir=output.parent))/output.name
     start=time.monotonic();last=start;frame=-1;peak=0;cpu=0;reason=None
     with (project.root/'production/music-render.stdout.log').open('w+',encoding='utf8') as out,(project.root/'production/music-render.stderr.log').open('w',encoding='utf8') as err:
-        process=subprocess.Popen(args,cwd=project.root,stdout=out,stderr=err);observer=psutil.Process(process.pid)
+        process=subprocess.Popen([*args,str(stage)],cwd=project.root,stdout=out,stderr=err);observer=psutil.Process(process.pid)
         while process.poll() is None:
             try:
                 peak=max(peak,observer.memory_info().rss);c=observer.cpu_times();cpu=c.user+c.system
@@ -269,11 +281,13 @@ def render(project, *, destination='tiktok'):
     metrics={'wall_seconds':round(time.monotonic()-start,3),'peak_rss_sampled_bytes':peak,'cpu_seconds_sampled':round(cpu,3),'last_frame':frame,'watchdog_reason':reason,'exit_code':process.returncode}
     atomic_json(project.root/'production/music-render.metrics.json',metrics)
     if process.returncode or reason:raise RuntimeError('FFmpeg render failed/stalled; logs retained')
-    outinfo=media.metadata(output);stream=next(s for s in outinfo['streams'] if s['codec_type']=='video')
+    outinfo=media.metadata(stage);stream=next(s for s in outinfo['streams'] if s['codec_type']=='video')
     from fractions import Fraction
     expected=round_half_up(Fraction(value['duration_us']*fps['num'],1_000_000*fps['den']))
     if (stream['width'],stream['height'],int(stream['nb_read_frames']))!=(w,h,expected):raise ValueError('Output profile mismatch')
-    media.command('ffmpeg',['-nostdin','-v','error','-xerror','-i',output,'-map','0:v','-map','0:a','-f','null','-'])
+    media.command('ffmpeg',['-nostdin','-v','error','-xerror','-i',stage,'-map','0:v','-map','0:a','-f','null','-'])
+    stage.rename(output)
+    stage.parent.rmdir()
     source_dimensions=[[record[3]['width'],record[3]['height']] for record in visual_records]
     motions=[shot['params'].get('motion','intentional-still' if record[1].suffix.lower() in ('.png','.jpg','.jpeg','.webp') else 'source-motion')
              for shot,record in zip(visual,visual_records)]
@@ -287,7 +301,7 @@ def render(project, *, destination='tiktok'):
              'standard_profile_dimensions':list(standard),'user_approved_output_override':waiver,
              'gate_a_hash':project.gate_hash('A'),'gate_b_hash':project.gate_hash('B'),'native_profile':True,
              'render_key':render_key,'inputs':inputs,
-             'metrics':metrics,
+             'metrics':metrics,'scene_cache_hits':scene_cache_hits,
              'limitations':['Manual listening, visual review, and Gate C required.','Line timing is not verified word-level karaoke.']}
     atomic_json(output.with_suffix('.render.json'),receipt)
     return output

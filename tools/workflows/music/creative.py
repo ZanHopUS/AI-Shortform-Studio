@@ -17,7 +17,23 @@ CONCEPTS=(
      'inference':'Assumes lyrics and image should remain the dominant content.'},
 )
 
-def propose(project):
+TREATMENT_FIELDS=('id','title','story','palette','typography_direction','pacing','layout',
+                  'camera','effects_direction','lyrics_presentation')
+
+
+def contextual_treatments(value):
+    if not isinstance(value,dict) or not value.get('brief','').strip() or not value.get('evidence'):
+        raise ValueError('Contextual proposals require a brief and observed evidence')
+    concepts=value.get('concepts',[])
+    if len(concepts)!=3 or any(not all(isinstance(c.get(k),str) and c[k].strip() for k in TREATMENT_FIELDS) for c in concepts):
+        raise ValueError('Provide three complete, project-specific treatments')
+    for field in ('id','story','pacing','layout'):
+        if len({concept[field].strip().casefold() for concept in concepts})!=3:
+            raise ValueError('Treatments must offer distinct story, pacing and layout')
+    return concepts
+
+
+def propose(project, context=None):
     state=project.data()
     if state.get('workflow')!='music':raise ValueError('Music project required')
     music=read_json(project.root/'music/music.json');known=catalog();cards=[]
@@ -32,6 +48,11 @@ def propose(project):
         'creative_mode':music['mode'],'workflow_mode':music.get('workflow_mode','Balanced'),
         'evidence':['Local effect catalog and current capability registry'],
         'candidates':cards,'selected_id':None,'gate_a_approval':None,'gate_b_approval':None}
+    if context is not None:
+        document.update(brief=context['brief'],evidence=context['evidence'],
+                        candidates=contextual_treatments(context),status='contextual creative proposals')
+    else:
+        document['status']='starter directions pending project-specific creative treatment'
     target=project.root/'creative'/f"style-proposals-r{state['current_revision']}.json"
     if target.exists():raise FileExistsError('Proposal file exists; preserve prior review')
     atomic_json(target,document);project.checkpoint('music-style-proposals')

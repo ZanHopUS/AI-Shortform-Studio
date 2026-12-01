@@ -3,6 +3,8 @@ Version 1.0 | A–I approved; MH01 ACCEPTED WITH BLOCKERS; user authorized conti
 
 ## Completion checkpoint (2026-12-01)
 
+Master implementation continues on dev from 77c85c4. The follow-up adds song-first intake, VTT/excerpt mapping, contextual concept records, gated production, scene cache and a licensed local output. PT03/PT04 have their own prepared storyboards. PT05 catalog discovery did not establish a licensed English vocal or timing reference. See [implementation evidence](../MUSIC_COMPLETION_REPORT.md).
+
 The authorized implementation attempt advanced MH02–MH08 but did **not** complete A–I acceptance. Status: MH02–MH06 **PARTIAL**, MH07 **BLOCKED/PARTIAL**, MH08 **PARTIAL**; PT03–PT05 **BLOCKED** pending project-specific Gates A/B and licensed/ground-truth inputs. Targeted integration exercised multi-scene FFmpeg rendering, multiple audio stems, Vietnamese line captions, QA/package, lyric import, cache integrity and workflow records. Full regression ran 73 tests: 70 passed, one existing production-artifact prerequisite failed and two ASR tests errored because faster-whisper is not installed. The detailed report/evidence are in [Music Completion report](MUSIC_COMPLETION_REPORT.md) and `evidence/music-completion-summary.json`.
 
 PT01 revision 5 and PT02 revision 3 remain individually Gate C accepted and unchanged. See [Music MVP report](MUSIC_MVP_REPORT.md) for their artifact checksums and prior results. No new TTS, Gemini, CapCut upload or production render was run in this completion attempt.

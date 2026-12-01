@@ -17,8 +17,9 @@ def command(name, args, binary=False):
 def versions():
     return {name:command(name,['-version']).splitlines()[0] for name in ('ffmpeg','ffprobe')}
 
-def metadata(path):
-    result=json.loads(command('ffprobe',['-v','error','-count_frames','-show_streams','-show_format','-of','json',path]))
+def metadata(path, *, count_frames=True):
+    scan=['-count_frames'] if count_frames else []
+    result=json.loads(command('ffprobe',['-v','error',*scan,'-show_streams','-show_format','-of','json',path]))
     result['input_sha256']=digest(path)
     return result
 
@@ -67,13 +68,13 @@ def beats(path):
         'estimated_bpm':float(60/np.median(np.diff(times))) if len(times)>2 else None,
         'uncertainty':'Onset candidates, not guaranteed musical beats; tested on synthetic clicks.'}
 
-def asr(path, model_path):
+def asr(path, model_path, *, language='vi'):
     from faster_whisper import WhisperModel
     model=WhisperModel(str(model_path),device='cpu',compute_type='int8',cpu_threads=2,
         local_files_only=True)
     # FFmpeg decodes to ndarray, avoiding PyAV version-specific file-open APIs.
     audio,_=pcm(path)
-    segments,info=model.transcribe(audio,language='vi',beam_size=3,word_timestamps=True,
+    segments,info=model.transcribe(audio,language=language,beam_size=3,word_timestamps=True,
         vad_filter=False,condition_on_previous_text=False)
     result=[]
     for s in segments:
