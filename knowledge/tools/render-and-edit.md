@@ -1,0 +1,23 @@
+# Render và chỉnh sửa
+
+## HyperFrames
+
+- Local: CLI 0.9.106, Node 24.14.1; launcher chính thức `node .agents/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.9.106`, cache npm riêng, offline. `--version` và `--help` **VERIFIED** ngày audit. Source pin và skills-lock là `heygen-com/hyperframes` v0.9.106; package khai báo Apache-2.0. [Upstream](https://github.com/heygen-com/hyperframes), [CLI](https://hyperframes.app/docs/5-packages/cli).
+- I/O: HTML/CSS/JS + GSAP, asset/audio → preview, PNG snapshots, MP4/WebM; tham số render/profile trong CLI. 1 worker theo chính sách dự án. Local compute không có phí provider; CPU/RAM/Chrome/FFmpeg phụ thuộc môi trường. Cloud, AWS/GCP, share/publish, assets/model trả phí không được tự dùng.
+- Bằng chứng: Batch 1 từng render 6s native 1080×1920. Sau đó composition thực và fixture 1s lỗi; lần khôi phục tại `artifacts/music-mvp2/hyperframes-results.json` fail 9,563s; Chrome crashpad/`Target closed` trong stderr. **Render hiện tại BLOCKED**, không suy từ version/old PASS. Không lặp lại cấu hình đã thất bại sau hai vòng phục hồi; chưa có render probe mới trong audit. FFmpeg-only là fallback được người dùng chấp thuận cho composition phù hợp, không tuyên bố equivalent.
+- Cơ hội chưa khai thác (CLI help của bản cài): `audio`, `beats`, `normalize-audio`, `grade-compare`, `compare`, `timeline`, `keyframes`, `measure`, `transcribe`, `tts`, `remove-background`; **DOCUMENTED**, chưa xác minh chất lượng, mô hình, license, resource hay tính miễn phí. Không giả định tất cả chạy offline. Skill local có thể thay đổi độc lập CLI; xem skill trước khi dùng và không gửi telemetry khi chưa được phép.
+- Kết hợp: timeline/project → HyperFrames composition → MP4 + editable HTML → FFmpeg audio/QA → handoff; vẫn giữ A/B/C và kiểm tra output thực.
+
+## CapCut MCP 0.3.3
+
+- Profile **VERIFIED** ngày audit; catalog 30 tools. `search_capcut_material` nhạc/font/effect có kết quả ở MH01/Batch 2-R; giá và quyền từng asset **UNKNOWN**. [Schema snapshot](../../docs/evidence/capcut-mcp-schemas-2026-12-01.md), [kết nối](../../docs/CAPCUT_INTEGRATION.md), [lỗi browser](../../docs/TOOL_CAPABILITY_REGISTRY.md).
+- 9 skills chính thức: `capcut-stdraft-builder`, `capcut-upload`, `generate-media`, `mcp-auth`, `motion-video`, `presentation-slides`, `search-templates`, `video-editing`, `web-collaborative-editing`. Đường `<user-home>/.codex/plugins/cache/CapCut/CapCut/0.3.3/skills/<skill>/SKILL.md`.
+- Cloud session/snapshot/version/save, captions, music/effects, templates, AI rough cut và generation là **DOCUMENTED** qua schema/skills, không đồng nghĩa tài khoản có Edit hay được miễn phí. Cloud draft **BLOCKED** vì thiếu browser điều khiển; không tạo session, upload hay test ghi. Auto caption không chứng minh Auto Lyrics. Browser Web collaboration mô tả stale→fetch→edit→push và ưu tiên bản Web khi conflict; round-trip **NOT VERIFIED**. CapCut Desktop read/edit **NOT VERIFIED**.
+- I/O dự kiến: media → upload VID/URI → STDraft session → cloud Web editor; import MP4 HyperFrames không biến layers HTML/GSAP thành layer editable. Manual MP4/WAV/SRT/HTML handoff là đường hiện có. Asset rights/cost kiểm từng tài khoản, khu vực, nền tảng; [US Materials License](https://www.capcut.com/clause/material-license-agreement) chỉ nêu điều khoản Mỹ, không tự áp cho tài khoản Việt Nam. Không upload private media, gọi generation, lưu cloud hoặc xác nhận phí ngoài scope.
+
+## FFmpeg / FFprobe
+
+- Local FFmpeg 7.1 Gyan, FFprobe 2023 git; `ffmpeg`/`ffprobe -version` và synthetic 5-frame null decode + ffprobe 30-frame fixture **VERIFIED** ngày audit. Batch MH01 native synthetic 1080p và Music prototype là evidence riêng, không chứng minh HyperFrames.
+- I/O formats tùy binary; dùng ffprobe JSON/stream/frame, FFmpeg decode/encode, mix, captions ASS/SRT, audio ducking, scene score. `ass`, `subtitles`, `loudnorm`, `sidechaincompress`, `scdet`, `astats` có trong filter list local. [Filters](https://ffmpeg.org/ffmpeg-filters.html), [source](https://git.ffmpeg.org/gitweb/ffmpeg.git), [legal](https://ffmpeg.org/legal.html).
+- Build bật `--enable-gpl --enable-version3`, `libx264`, `libass`; FFmpeg có thể LGPL hoặc GPL tùy build. Giữ notice/source requirements và kiểm tra codec/font/asset riêng trước phân phối; không đồng nhất license phần mềm với bản quyền video. Không có quota provider; CPU/RAM/ổ đĩa và codec là giới hạn.
+- Cơ hội: tận dụng `scdet`, loudnorm 2-pass, waveform/ebur128, sidechain, ASS động, video segmentation/concat và per-filter probing khi phù hợp; nhiều khả năng chỉ DOCUMENTED/listed, cần fixture trước khi tuyên bố PASS. Không thay thế editor hoặc render engine tổng quát.
