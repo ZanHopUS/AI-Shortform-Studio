@@ -1,6 +1,6 @@
 # Implementation Roadmap V4.1
 
-C01 Music & Emotion is an approved follow-on scope (A–I, 30/11/2026), separate from the existing Knowledge workflow. [Music master specification](music/MUSIC_MASTER_SPEC.md) and [music roadmap](music/MUSIC_IMPLEMENTATION_ROADMAP.md) are authoritative for C01. MH01 is in progress and requires separate user acceptance; MH02–MH08 are not yet implemented.
+C01 Music & Emotion is an approved follow-on scope, separate from the existing Knowledge workflow. [Music master specification](music/MUSIC_MASTER_SPEC.md) and [music roadmap](music/MUSIC_IMPLEMENTATION_ROADMAP.md) are authoritative for C01. MH01 is accepted with blockers; MH02–MH06 are being developed as one continuous MVP batch, while MH07–MH08 remain outside that batch. See current evidence before assuming any feature is complete.
 
 Batch 1 (29/11/2026): P1-R/P2/P3 đạt gate kỹ thuật theo [báo cáo](BATCH_01_REPORT.md), chờ nghiệm thu batch. Người dùng cho phép tự chuyển phase trong batch này; P4 trở đi chưa được triển khai.
 Each phase: inspect relevant files, plan small change, implement, run checks, report evidence/blockers, stop for user acceptance. No full P1–P8 execution in one session. P1 is the capability gate; dependencies installed only as needed with permission.
@@ -17,3 +17,6 @@ Each phase: inspect relevant files, plan small change, implement, run checks, re
 | P8 Optional extensions | Music/lyrics, product, cinematic, advanced tools only on demand | Separate scope approval and real video tests; no regressions to core |
 
 P1–P7 comprise MVP. P8 is optional, not an MVP dependency. Time/usage thresholds set after P1 and calibrated after P7. Report actual measured results, not fabricated pass statuses.
+# Music MVP status update
+
+MH01 accepted with blockers. MH02–MH06 are partial; two prototypes have user Gate C approval, while outstanding capability and regression gaps remain in [Music MVP report](music/MUSIC_MVP_REPORT.md). MH07–MH08 have not started.

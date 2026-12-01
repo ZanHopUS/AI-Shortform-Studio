@@ -1,6 +1,6 @@
 # MH01 — Foundation & Capability Probe
 
-Ngày 30/11/2026. **Trạng thái: hoàn tất lượt probe trong phạm vi khả dụng, chờ người dùng nghiệm thu; còn blocker HyperFrames và các bước CapCut phụ thuộc draft.** Không coi milestone hoặc C01 đã PASS. Quyết định A–I đã được người dùng duyệt; C01 là workflow tiếp nối, không thay workflow Knowledge.
+Ngày 30/11/2026. **Trạng thái: ACCEPTED WITH BLOCKERS theo xác nhận của người dùng.** Các capability HyperFrames và CapCut chưa xác minh vẫn không được coi là PASS. Quyết định A–I đã được người dùng duyệt; C01 là workflow tiếp nối, không thay workflow Knowledge.
 
 ## Baseline và tương thích
 
@@ -60,4 +60,4 @@ Chưa có mẫu giọng hát VI/EN được cấp quyền kèm nhãn từ/thời
 
 ## Checkpoint và bước tiếp theo
 
-Checkpoint local `artifacts/mh01/checkpoint.json` ghi hash tài liệu và kết quả probe; source/evidence an toàn ở `docs/music/evidence/mh01-summary.json`. Không commit/push/merge. MH01 dừng tại đây chờ nghiệm thu. Trước MH02, người dùng xem các blocker và quyết định chấp nhận phạm vi probe, điều kiện khôi phục launcher/cài đặt, và cách có fixture hát hợp lệ. Không coi việc chấp nhận báo cáo là chứng minh capability bị chặn đã PASS.
+Checkpoint local `artifacts/mh01/checkpoint.json` ghi hash tài liệu và kết quả probe; source/evidence an toàn ở `docs/music/evidence/mh01-summary.json`. Người dùng đã chấp nhận MH01 với blocker và cho phép chạy MH02–MH06 liên tục. Việc chấp nhận báo cáo không chứng minh capability bị chặn đã PASS.

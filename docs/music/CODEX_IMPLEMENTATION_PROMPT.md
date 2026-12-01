@@ -13,7 +13,7 @@ Bạn là kỹ sư triển khai AI Short-form Studio. Repo `ZanHopUS/AI-Shortfor
 - Gate A/B/C gắn revision và dependency hash; Quick có thể gộp A/B khi người dùng duyệt rõ, Gate C luôn là duyệt file thật. Native Full HD ưu tiên; fallback phải có phê duyệt và metadata đúng. Không tự động xuất bản.
 
 ## Kế hoạch triển khai
-MH01 Foundation & Capability Probe → MH02 Music Core & Timeline → MH03 Audio Intelligence → MH04 Lyrics & Caption → MH05 Creative Production → MH06 Workflow & QA → MH07 Advanced Editing → MH08 Optimization & Knowledge. MH01–MH06 là Music MVP; MH07–MH08 vẫn thuộc phạm vi đầy đủ. Không thực hiện cả tám batch trong một lượt không kiểm soát. Mỗi batch lập kế hoạch ngắn, sửa code có phạm vi, chạy test, lưu checkpoint và evidence, báo cáo và dừng để người dùng nghiệm thu trước batch tiếp theo.
+MH01 đã ACCEPTED WITH BLOCKERS. Thực hiện MH02 → MH03 → MH04 → MH05 → MH06 liên tục, kiểm thử và checkpoint sau từng phase, báo cáo và nghiệm thu một lần khi kết thúc Music MVP. Giữ Gate A/B/C thật cho mỗi video. MH07–MH08 vẫn thuộc phạm vi đầy đủ nhưng ngoài đợt này. Người dùng cho phép cài dependency/model miễn phí cần thiết trong môi trường riêng sau khi kiểm tra nguồn, license, compatibility và tài nguyên; không cài đồng loạt.
 
 ## Lệnh bắt đầu — chỉ MH01
 1. Kiểm tra `git status`, nhánh và HEAD; khảo sát module liên quan, dependencies và báo cáo MVP closeout. Không thay đổi code ngoài scope probe.
@@ -31,4 +31,7 @@ MH01 Foundation & Capability Probe → MH02 Music Core & Timeline → MH03 Audio
 - Những gì chưa hoàn thành, rủi ro, quyết định cần người dùng duyệt.
 - Checkpoint, đề xuất batch tiếp theo; không tự đánh dấu nghiệm thu.
 
-Người dùng đã chấp thuận kế hoạch I và cho phép thực thi MH01. Khi người dùng duyệt từng batch, tiếp tục theo roadmap; không yêu cầu lại những quyết định A–I đã chốt.
+Người dùng đã chấp thuận A–I, nghiệm thu MH01 với blocker, và cho phép thực thi liên tục MH02–MH06; không yêu cầu lại các quyết định này.
+# Current execution status
+
+MH02–MH06 were authorized as a continuous batch. Current outcome is partial, with PT01/PT02 Gate C approved and outstanding gaps documented in [MUSIC_MVP_REPORT.md](MUSIC_MVP_REPORT.md). This prompt does not authorize MH07–MH08, publication, commit or push.

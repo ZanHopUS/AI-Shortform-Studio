@@ -5,15 +5,87 @@
   "baseline_commit": "1fefee672ff475a103d48f0095c2306ca60b17ba",
   "baseline_tree": "50ca27e7bdab13ecd034f32fa0350a0cb2d170c8",
   "design_approval": "A-I user approved",
-  "milestone": "AWAITING_USER_ACCEPTANCE_WITH_BLOCKERS",
+  "milestone": "ACCEPTED_WITH_BLOCKERS_BY_USER",
   "knowledge_regression": "PASS: revision 6 Gate C and output/source checksums",
-  "regression": {"unit": {"passed": 24, "total": 24}, "batch01": {"passed": 13, "total": 13}, "integration": {"passed": 8, "total": 9, "failed": "Native Final absent, known baseline blocker"}},
-  "hyperframes": {"status": "BLOCKED", "fixture": "native static 1s", "watchdog_seconds": 60, "wall_seconds": 60.125, "exit_code": 15, "last_frame": null, "log": "empty before capture; Chrome not reached or verified", "peak_tree_rss_sampled_bytes": 118501376, "cpu_seconds_sampled": 2.547, "other_fixtures": "BLOCKED after first failure"},
-  "ffmpeg_native": {"status": "PASS", "width": 1080, "height": 1920, "fps": 30, "frames": 30, "audio": true, "full_decode": true, "vietnamese_text_inspected": true, "wall_seconds": 1.032, "cpu_seconds_sampled": 0.688, "peak_rss_sampled_bytes": 126996480, "limits": "synthetic 1s, not HyperFrames or production validation"},
-  "capcut": {"profile": "PASS", "CC-01": "PASS", "CC-02": "PASS", "CC-03": "BLOCKED", "CC-04": "BLOCKED", "CC-05": "BLOCKED", "CC-06": "NOT_SUPPORTED_BY_CURRENT_MCP_CATALOG", "CC-07": "BLOCKED", "CC-08": "NOT_SUPPORTED_BY_CURRENT_MCP_CATALOG", "CC-09": "BLOCKED", "CC-10": "BLOCKED", "asset_price_and_rights": "UNKNOWN"},
-  "audio": {"faster_whisper": {"installed": true, "version": "1.2.1", "cpu_int8_spoken_vi_3s": "PASS", "wer": 0.1, "wall_seconds": 7.161, "cpu_seconds": 7.484, "peak_rss_sampled_bytes": 317517824, "singing_accuracy": "NOT_TESTED", "timestamp_accuracy": "NOT_TESTED"}, "librosa": "NOT_INSTALLED", "whisperx": "NOT_INSTALLED", "audio_separator": "NOT_INSTALLED", "demucs": "NOT_INSTALLED"},
+  "regression": {
+    "unit": {
+      "passed": 24,
+      "total": 24
+    },
+    "batch01": {
+      "passed": 13,
+      "total": 13
+    },
+    "integration": {
+      "passed": 8,
+      "total": 9,
+      "failed": "Native Final absent, known baseline blocker"
+    }
+  },
+  "hyperframes": {
+    "status": "BLOCKED",
+    "fixture": "native static 1s",
+    "watchdog_seconds": 60,
+    "wall_seconds": 60.125,
+    "exit_code": 15,
+    "last_frame": null,
+    "log": "empty before capture; Chrome not reached or verified",
+    "peak_tree_rss_sampled_bytes": 118501376,
+    "cpu_seconds_sampled": 2.547,
+    "other_fixtures": "BLOCKED after first failure"
+  },
+  "ffmpeg_native": {
+    "status": "PASS",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "frames": 30,
+    "audio": true,
+    "full_decode": true,
+    "vietnamese_text_inspected": true,
+    "wall_seconds": 1.032,
+    "cpu_seconds_sampled": 0.688,
+    "peak_rss_sampled_bytes": 126996480,
+    "limits": "synthetic 1s, not HyperFrames or production validation"
+  },
+  "capcut": {
+    "profile": "PASS",
+    "CC-01": "PASS",
+    "CC-02": "PASS",
+    "CC-03": "BLOCKED",
+    "CC-04": "BLOCKED",
+    "CC-05": "BLOCKED",
+    "CC-06": "NOT_SUPPORTED_BY_CURRENT_MCP_CATALOG",
+    "CC-07": "BLOCKED",
+    "CC-08": "NOT_SUPPORTED_BY_CURRENT_MCP_CATALOG",
+    "CC-09": "BLOCKED",
+    "CC-10": "BLOCKED",
+    "asset_price_and_rights": "UNKNOWN"
+  },
+  "audio": {
+    "faster_whisper": {
+      "installed": true,
+      "version": "1.2.1",
+      "cpu_int8_spoken_vi_3s": "PASS",
+      "wer": 0.1,
+      "wall_seconds": 7.161,
+      "cpu_seconds": 7.484,
+      "peak_rss_sampled_bytes": 317517824,
+      "singing_accuracy": "NOT_TESTED",
+      "timestamp_accuracy": "NOT_TESTED"
+    },
+    "librosa": "NOT_INSTALLED",
+    "whisperx": "NOT_INSTALLED",
+    "audio_separator": "NOT_INSTALLED",
+    "demucs": "NOT_INSTALLED"
+  },
   "uploads": 0,
   "gemini_calls": 0,
   "installs_completed": "NONE_VERIFIED; launcher may have attempted npm acquisition before watchdog",
-  "remaining": ["Official HyperFrames launcher blocked before capture", "CapCut asset rights and costs unknown; draft operations blocked", "No licensed VI/EN singing with word timing ground truth", "Final native regression still fails"]
+  "remaining": [
+    "Official HyperFrames launcher blocked before capture",
+    "CapCut asset rights and costs unknown; draft operations blocked",
+    "No licensed VI/EN singing with word timing ground truth",
+    "Final native regression still fails"
+  ]
 }

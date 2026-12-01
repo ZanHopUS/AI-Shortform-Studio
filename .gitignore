@@ -28,6 +28,7 @@ node_modules/
 !/.agents/skills/video-production/
 !/.agents/skills/quality-review/
 !/.agents/skills/knowledge-manager/
+!/.agents/skills/music-production/
 /.codex/skills/
 /config/local.json
 .cache/

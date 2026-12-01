@@ -126,10 +126,10 @@ Flow: ingest → local/authorized analysis → song recommendations and excerpt 
 | Image/color |15|10|15|30|10|10|
 | Typography |15|20|20|5|5|30|
 | Motion/VFX |10|5|5|10|25|10|
-| Creativity |10|10|10|10|10|10|
+| Creativity |10|10|5|10|10|10|
 | Technical |5|5|5|5|5|5|
 
-For hybrid or no-text projects adjust weights before review, document rationale, sum 100; never penalize intentionally absent text. Do not fabricate scores for unevaluated categories. Technical checks are hard gates independent of MQS. Suggested internal targets: H.264/AAC 48 kHz, default 1080×1920, 30/60 fps as approved; true peak ≤ -1 dBTP, loudness around -14 LUFS configurable by content; no unintended clipping, decode failure, black frames, silence, unreadable text, unwanted watermark or missing rights. Intentional stillness/black/silence must be represented in timeline and reviewed. Line ≤200 ms and word ≤100 ms timing targets need benchmark against annotated listening reference, not inferred from ASR alone. Platform-specific aspect ratios must not stretch content. Use manual QA for emotional/visual checks when needed.
+On 30/11/2026 the user corrected M02 Creativity from 10 to 5 because the original column totaled 105; the revised M02 column totals 100. For hybrid or no-text projects adjust weights before review, document rationale, sum 100; never penalize intentionally absent text. Do not fabricate scores for unevaluated categories. Technical checks are hard gates independent of MQS. Suggested internal targets: H.264/AAC 48 kHz, default 1080×1920, 30/60 fps as approved; true peak ≤ -1 dBTP, loudness around -14 LUFS configurable by content; no unintended clipping, decode failure, black frames, silence, unreadable text, unwanted watermark or missing rights. Intentional stillness/black/silence must be represented in timeline and reviewed. Line ≤200 ms and word ≤100 ms timing targets need benchmark against annotated listening reference, not inferred from ASR alone. Platform-specific aspect ratios must not stretch content. Use manual QA for emotional/visual checks when needed.
 
 ## H — Architecture (approved)
 | ID | Requirement |
@@ -169,4 +169,4 @@ For hybrid or no-text projects adjust weights before review, document rationale,
 Source: https://github.com/ZanHopUS/AI-Shortform-Studio/tree/dev (snapshot above; recheck HEAD before implementation).
 
 ## I — Approved prototype and acceptance plan
-See MUSIC_IMPLEMENTATION_ROADMAP.md. Five prototypes PT01–PT05; PT01/PT02 first; real video and human QA required. Scope acceptance distinct from individual video Gate C. Full capability completion cannot be inferred from five prototypes alone: maintain catalog coverage and evidence per effect/format/mode/profile. No tests silently skipped; pre-existing failure tracked separately. Native Full HD and CapCut remain blockers until verified. User approved A–I on 30/11/2026 and authorized MH01; subsequent milestones require acceptance at their respective gates.
+See MUSIC_IMPLEMENTATION_ROADMAP.md. Five prototypes PT01–PT05; PT01/PT02 first; real video and human QA required. Scope acceptance distinct from individual video Gate C. Full capability completion cannot be inferred from five prototypes alone: maintain catalog coverage and evidence per effect/format/mode/profile. No tests silently skipped; pre-existing failure tracked separately. User approved A–I, accepted MH01 with blockers, and authorized MH02–MH06 continuously; video Gate A/B/C and final Music MVP acceptance remain explicit. CapCut and HyperFrames capabilities are verified individually, not inferred from native FFmpeg.

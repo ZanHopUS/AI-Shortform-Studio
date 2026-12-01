@@ -49,6 +49,8 @@ def validate(kind, value):
         ids=[h['id'] for h in value['candidates']]
         if len(set(ids))!=3 or (value['selected_id'] is not None and value['selected_id'] not in ids):
             raise ValueError('Hooks need unique IDs and valid selection')
+    if kind == 'music' and value.get('track') and value['track']['start_us']>=value['track']['end_us']:
+        raise ValueError('Music excerpt end must follow start')
     return value
 
 def frame_to_sample(frame, fps, sample_rate=48000):

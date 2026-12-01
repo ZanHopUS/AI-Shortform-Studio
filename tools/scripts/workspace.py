@@ -25,7 +25,9 @@ MANAGED = {'project.json':'project', 'production/manifest.json':'manifest',
     'analysis/summary.json':'summary', 'reviews/report.json':'review',
     'analytics/metrics.json':'analytics','creative/brief.json':'brief',
     'creative/storyboard.json':'storyboard','creative/transcript.json':'transcript',
-    'production/scene-overrides.json':'overrides'}
+    'production/scene-overrides.json':'overrides', 'music/music.json':'music',
+    'production/timeline.json':'timeline','music/lyrics.json':'lyrics','music/translation.json':'lyrics'}
+MUSIC_MANAGED={'music/music.json','production/timeline.json','music/lyrics.json','music/translation.json'}
 
 IMPACTS = {'content': {'A','B','C'}, 'storyboard': {'B','C'},
            'production': {'C'}, 'metadata': set()}
@@ -97,6 +99,10 @@ class Project:
         scopes={'A':['creative/brief.json','creative/hooks.json'],
                 'B':['creative/storyboard.json','creative/style.json','creative/transcript.json'],
                 'C':['production/manifest.json']}
+        if self.data().get('workflow')=='music':
+            scopes['A']+=['music/music.json','assets.json']
+            scopes['B']+=['production/timeline.json','music/lyrics.json','music/translation.json']
+            scopes['C']+=['production/timeline.json','music/music.json','music/lyrics.json','music/translation.json','assets.json']
         documents={}
         for name in scopes[gate]:
             path=relative(self.root,name)
@@ -107,6 +113,7 @@ class Project:
 
     def require_approval(self, gate):
         p=self.data()
+        self._check_music_assets(p)
         gates={'A':['A'],'B':['A','B'],'C':['A','B','C']}[gate]
         for required in gates:
             matches=[a for a in p['approvals'] if a['gate']==required and a['revision']==p['current_revision'] and
@@ -122,13 +129,33 @@ class Project:
                         record=read_json(folder/'handoff.json')
                         valid=(record['revision']==p['current_revision'] and record['technical_qa']['passed'] is True and
                                digest(folder/'video.mp4')==approval['output_sha256']==record['files']['video.mp4'])
+                        if valid and approval.get('handoff_sha256'):
+                            valid=digest(folder/'handoff.json')==approval['handoff_sha256']
+                        if valid and p.get('workflow')=='music':
+                            from tools.workflows.music.quality import verify_handoff
+                            valid=verify_handoff(self,folder,record)
                     except (KeyError,ValueError,OSError):valid=False
                     if valid:break
                 if not valid:raise ValueError('Approved output is missing or modified')
 
+    def _check_music_assets(self, data):
+        if data.get('workflow')!='music':return
+        from tools.common import digest
+        for asset in read_json(self.root/'assets.json')['assets']:
+            if digest(relative(self.root,asset['path']))!=asset['sha256']:
+                raise ValueError('Music asset changed after approval: '+asset['id'])
+        for name in ('music/lyrics.json','music/translation.json'):
+            lyric_path=self.root/name
+            if lyric_path.exists():
+                lyrics=read_json(lyric_path)
+                if lyrics.get('source_sha256') and digest(relative(self.root,lyrics['source']))!=lyrics['source_sha256']:
+                    raise ValueError('Lyrics source changed after approval')
+
     def checkpoint(self, label):
         documents = {}
+        workflow=self.data().get('workflow')
         for name, kind in MANAGED.items():
+            if name in MUSIC_MANAGED and workflow!='music':continue
             path = relative(self.root, name)
             if path.exists():
                 documents[name] = validate(kind, read_json(path))
@@ -140,6 +167,19 @@ class Project:
             raise ValueError('Project/manifest revision mismatch')
         if documents['production/manifest.json']['profile'] != p['profile']:
             raise ValueError('Project/manifest profile mismatch')
+        if p.get('workflow')=='music':
+            from tools.validators.timeline import timeline
+            if not {'music/music.json','production/timeline.json'}.issubset(documents):raise ValueError('Music contracts missing')
+            for name in ('music/music.json','production/timeline.json'):
+                if documents[name]['project_id']!=p['id'] or documents[name]['revision']!=p['current_revision']:
+                    raise ValueError('Music project/revision mismatch')
+            timeline(documents['production/timeline.json'],self.root)
+            for name in ('music/lyrics.json','music/translation.json'):
+              if name in documents:
+                from tools.workflows.music.lyrics import check
+                lyrics=documents[name]
+                if lyrics['project_id']!=p['id'] or lyrics['revision']!=p['current_revision']:raise ValueError('Lyrics project/revision mismatch')
+                check(lyrics)
         identifier = 'cp-' + uuid.uuid4().hex
         import hashlib
         hashes = {name:hashlib.sha256(canonical(v).encode()).hexdigest() for name,v in documents.items()}
@@ -168,8 +208,21 @@ class Project:
             project_paths(self.root,data)
             if hashlib.sha256(canonical(data).encode()).hexdigest() != snap['hashes'][name]:
                 raise ValueError('Checkpoint checksum mismatch')
+        if project.get('workflow')=='music':
+            from tools.validators.timeline import timeline
+            for name in ('music/music.json','production/timeline.json'):
+                if name not in snap['documents'] or snap['documents'][name]['project_id']!=project['id'] or snap['documents'][name]['revision']!=project['current_revision']:
+                    raise ValueError('Music checkpoint identity/revision mismatch')
+            timeline(snap['documents']['production/timeline.json'],self.root)
+            for name in ('music/lyrics.json','music/translation.json'):
+              if name in snap['documents']:
+                from tools.workflows.music.lyrics import check
+                lyrics=snap['documents'][name]
+                if lyrics['project_id']!=project['id'] or lyrics['revision']!=project['current_revision']:raise ValueError('Lyrics checkpoint mismatch')
+                check(lyrics)
         atomic_json(self.root/'revisions/current.json', {'checkpoint':identifier})
         for name in MANAGED:
+            if name in MUSIC_MANAGED and project.get('workflow')!='music':continue
             if name in snap['documents']:
                 atomic_json(relative(self.root,name),snap['documents'][name])
             elif relative(self.root,name).exists():
@@ -197,6 +250,10 @@ class Project:
         manifest = read_json(self.root/'production/manifest.json')
         manifest['revision'] = restored['current_revision']
         atomic_json(self.root/'production/manifest.json', manifest)
+        if restored.get('workflow')=='music':
+            for name in ('music/music.json','production/timeline.json','music/lyrics.json','music/translation.json'):
+                path=self.root/name
+                if path.exists():record=read_json(path);record['revision']=restored['current_revision'];atomic_json(path,record)
         return self.checkpoint('rollback')
 
     def revise(self, scene_id=None, impact='content', reason='revision'):
@@ -210,6 +267,10 @@ class Project:
         m = read_json(self.root/'production/manifest.json')
         m['revision'] = p['current_revision']
         atomic_json(self.root/'production/manifest.json',m)
+        if p.get('workflow')=='music':
+            for name in ('music/music.json','production/timeline.json','music/lyrics.json','music/translation.json'):
+                path=self.root/name
+                if path.exists():record=read_json(path);record['revision']=p['current_revision'];atomic_json(path,record)
         return self.checkpoint('revision')
 
     def save_scene(self, scene_id, html, start_frame, duration_frames, impact='storyboard'):
@@ -243,6 +304,7 @@ class Project:
 
     def approve(self, gate, actor, handoff=None):
         p = self.data()
+        self._check_music_assets(p)
         if gate not in {'A','B','C'} or not actor.strip():
             raise ValueError('Explicit actor and approval gate required')
         required = {'A':'CREATIVE_REVIEW','B':'STORYBOARD_REVIEW','C':'REVIEWING'}
@@ -267,21 +329,26 @@ class Project:
                 video = path.parent/'video.mp4'
                 if (record.get('revision') == p['current_revision'] and record.get('technical_qa', {}).get('passed') is True
                     and video.is_file() and record.get('files', {}).get('video.mp4') == digest(video)):
-                    for receipt_path in (self.root/'preview').glob('preview*.render.json'):
-                        receipt = read_json(receipt_path)
-                        name = receipt_path.name
-                        suffix = name[len('preview'):-len('.render.json')]
-                        if receipt.get('sha256') != record.get('source_sha256'):continue
-                        try:checked_preview(self,suffix)
-                        except (ValueError, OSError, KeyError, StopIteration):continue
-                        verified = True
-                        break
+                    if p.get('workflow')=='music':
+                        from tools.workflows.music.quality import verify_handoff
+                        try:verified=verify_handoff(self,path.parent,record)
+                        except (ValueError,OSError,KeyError):verified=False
+                    else:
+                        for receipt_path in (self.root/'preview').glob('preview*.render.json'):
+                            receipt = read_json(receipt_path)
+                            name = receipt_path.name
+                            suffix = name[len('preview'):-len('.render.json')]
+                            if receipt.get('sha256') != record.get('source_sha256'):continue
+                            try:checked_preview(self,suffix)
+                            except (ValueError, OSError, KeyError, StopIteration):continue
+                            verified = True
+                            break
                 if verified:break
             if not verified:
                 raise ValueError('Gate C requires a current checksum-verified MVP handoff with passing technical QA')
         approval={'gate':gate,'actor':actor,'revision':p['current_revision'],'at':utc(),
                   'scope_hash':self.gate_hash(gate)}
-        if gate=='C':approval.update(handoff=handoff,output_sha256=digest(selected/'video.mp4'))
+        if gate=='C':approval.update(handoff=handoff,output_sha256=digest(selected/'video.mp4'),handoff_sha256=digest(selected/'handoff.json'))
         p['approvals'].append(approval)
         self._save(p)
         self.checkpoint('approval-'+gate)

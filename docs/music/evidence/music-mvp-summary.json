@@ -1,0 +1,14 @@
+{
+  "status": "PARTIAL",
+  "phase_status": {"MH02": "PASS_WITH_LIMITATIONS", "MH03": "PARTIAL", "MH04": "PARTIAL", "MH05": "PARTIAL", "MH06": "PARTIAL"},
+  "approvals": {
+    "pt01": {"revision": 5, "gate_c": "APPROVED", "video_sha256": "4d885647744392e6bd08c90a22720186759bdaa9428635456647d0c7283aed4d", "checkpoint": "cp-7e8a1e90e21c4c569cf5e0bcc3959133", "profile": "720x1280 native source"},
+    "pt02": {"revision": 3, "gate_c": "APPROVED", "video_sha256": "3d5d46f6fe4a942496c826065b504a83029404a0550a88d5174cb61eb88b9138", "checkpoint": "cp-9cf118213020407aa5d2b1961f1abd53", "profile": "1080x1920 native"}
+  },
+  "tests": {"unit": {"passed": 40, "total": 40}, "batch01": {"passed": 13, "total": 13}, "integration": {"passed": 12, "total": 13, "failure": "Existing Knowledge Final output missing"}, "music_targeted": {"passed": 17, "total": 17}},
+  "benchmark": {"analysis_seconds": 29.41, "cache_hit_seconds": 0.072, "audio_duration_seconds": 253.8, "estimated_bpm_unverified": 172.27, "synthetic_beat_precision": "11/13", "synthetic_beat_recall": "11/11", "timing_ground_truth": "NOT_AVAILABLE", "render_cpu_ram": "NOT_MEASURED"},
+  "mqs": null,
+  "blockers": ["HyperFrames Chrome capture", "Missing Knowledge Final integration fixture", "No annotated singing timing ground truth"],
+  "scope": "Local prototype test and personal TikTok rights confirmed by user; no publishing or upload",
+  "details": "docs/music/MUSIC_MVP_REPORT.md"
+}
