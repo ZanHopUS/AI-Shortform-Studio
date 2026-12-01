@@ -55,9 +55,24 @@ def ass_caption(lyrics,width,height,typography='T01',bottom_margin_ratio=.16,hor
         def escape(value):return value.replace('\\','\\\\').replace('{','(').replace('}',')').replace('\n',r'\N')
         safe=escape(line['text']);tag=r'{\fn%s\1c%s\fs%d\fad(400,400)\blur1}'%(TYPOGRAPHY[line_type]['font'],bgr,font_size)
         if line_type=='T05':
-            first,separator,rest=line['text'].partition(' ')
-            safe=r'{\1c&H7DBEE8&}'+escape(first)+r'{\1c%s}'%bgr+(separator+escape(rest) if separator else '')
-            tag=r'{\fnGeorgia\i1\fad(500,450)\blur2\t(0,500,\blur0.5)}'
+            pulse_at_ms=options.get('pulse_at_ms')
+            if pulse_at_ms is not None and (isinstance(pulse_at_ms,bool) or not isinstance(pulse_at_ms,int)
+                    or pulse_at_ms<0 or pulse_at_ms+400>(line['end_us']-line['start_us'])//1000):
+                raise ValueError('T05 pulse must fit inside its caption interval')
+            if options.get('highlight_mode')=='uniform':
+                if pulse_at_ms is None:
+                    tag=r'{\fnGeorgia\i1\1c%s\fad(500,450)\blur2\t(0,500,\blur0.5)}'%bgr
+                else:
+                    peak=pulse_at_ms+100;settle=peak+300
+                    tag=(r'{\fnGeorgia\i1\1c%s\fad(500,450)\blur0.8'
+                         r'\t(%d,%d,\blur4)\t(%d,%d,\blur0.6)}')%(bgr,pulse_at_ms,peak,peak,settle)
+                safe=escape(line['text'])
+            else:
+                match=re.match(r'^(\s*♪\s*)?(\S+)(.*)$',line['text'],re.S)
+                if match:
+                    marker,first,rest=match.groups();marker=marker or ''
+                    safe=escape(marker)+r'{\1c&H7DBEE8&}'+escape(first)+r'{\1c%s}'%bgr+escape(rest)
+                tag=r'{\fnGeorgia\i1\fad(500,450)\blur2\t(0,500,\blur0.5)}'
         if line_type=='T04':tag=r'{\fnArial\fad(400,400)\move(%d,%d,%d,%d,0,500)}'%(width//2,round(height*.88),width//2,round(height*.84))
         if line_type=='T06':tag=r'{\fnGeorgia\i1\fad(400,400)\blur0.6}'
         if line_type in ('T02','T03'):
@@ -186,7 +201,7 @@ def render(project, *, destination='tiktok'):
     margins={e['params'].get('bottom_margin_ratio',.16) for e in displayed}
     if len(margins)>1:raise ValueError('MVP renderer requires a single caption placement')
     horizontal_margin=(w-v['width'])//2+20 if background else 80
-    segment_options={e['id']:{k:e['params'][k] for k in ('typography','color') if k in e['params']} for e in displayed}
+    segment_options={e['id']:{k:e['params'][k] for k in ('typography','color','highlight_mode','pulse_at_ms') if k in e['params']} for e in displayed}
     text_styles={o.get('typography','T01') for o in segment_options.values()} or {'T01'}
     caption_text=ass_caption(lyrics,w,h,'T01',next(iter(margins),.16),horizontal_margin,translation,segment_options);cap.write_text(caption_text,encoding='utf-8',newline='\n')
     groups=[{'start':s['start_us']/1e6,'end':s['end_us']/1e6,'text':s['text']} for s in lyrics['segments']]

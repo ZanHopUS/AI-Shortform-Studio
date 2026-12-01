@@ -1,8 +1,31 @@
 # Music Completion — implementation checkpoint
 
-## Master continuation from 77c85c4 · 2026-12-01
+**Update 2026-12-01:** The user approved the PT05 CapCut review draft. Gate B is recorded for the cloud draft; an immutable snapshot checksum has not been verified. Gate C remains pending review of an exported output. Earlier references below to Gate B pending describe the prior state.
 
-**Status PARTIAL.** Song-first reached an actual local handoff with technical QA and user A/B. PT03 and PT04 are prepared for their own reviews. The remaining acceptance steps and provider limits below still apply to A–I.
+## Continuation from b50dfa5 · 2026-12-01
+
+**Status PARTIAL — PT03/PT04 accepted; PT05 CapCut review draft prepared, Gate B/C pending.** The user requested white lyrics and a subtle effect after the musical high point, then asked for editing in CapCut so they can continue editing there. A separate CapCut Web project now contains a 23.8 s visual base, WAV excerpt and five editable SRT lyric cues. The draft is not exported; no Gate B or Gate C approval is recorded. The prior r7 yellow-caption MP4 remains preserved and superseded. PT01/PT02 and the Knowledge Library were not changed.
+
+| Project | Current result | Approval and QA state |
+|---|---|---|
+| Song-first / Carefree | Existing handoff checksum `94069e3957c2e36651af1877ef48ca3a8faa2c37a782d8c27ff1d500c326450c` | Previously recorded exact Gate C remains approved. |
+| PT03 / Tide contrast | `projects/music-pt03-tide-contrast/output/mvp-music-e5ff67d9edae/video.mp4`; 1920×1080, 30 fps, 32 s, 960 frames; SHA-256 `e5ff67d9edaeac7c22bb0591b7059b974e83ad63947e6695201ce85c6c36d81f` | Gate A/B/C revision 1 recorded; Gate C binds this exact checksum. Technical QA PASS. |
+| PT04 / Water pulse | `projects/music-pt04-water-pulse/output/mvp-music-5c808b6e5078/video.mp4`; 1080×1920, 60 fps, 18 s, 1080 frames; SHA-256 `5c808b6e5078de88ed3f38aeebabe60f08d66b7924c2682f512c152fab5dd8a8` | Gate A/B/C revision 1 recorded; Gate C binds this exact checksum. Technical QA PASS. |
+| PT05 / Beauty and a Beat | [r8 storyboard](../projects/music-pt05-beauty-beat/creative/storyboard-r8.html); storyboard SHA-256 `ddcba6e582aeb240da4fc5a1461d8fcb41f5b45b15650d58618961126b688fc9`; CapCut Web draft (private) | Editable draft is prepared for review. No export or QA receipt; Gate B/C pending. |
+
+PT05 r8 storyboard proposes uniform off-white `#F7F3FF` lyric lines in italic Georgia and one 400 ms soft blur/glow pulse aligned to a cached beat at source 98.290 s. The editable CapCut draft follows the user's later direction with white `#ffffff` lyrics in italic Oranienbaum, size 12, and a white glow on the final cue plus the 0.5 s “Hiện dần” entrance animation. Its five SRT cues remain line-level, unchanged, and span the 23.8 s excerpt; word-level singing alignment is not established. This is a private review draft, not a final export or Gate approval.
+
+The existing hash-sealed Librosa 0.11.0 cache was reused (`cache_hit=true`; tempo estimate 129.20 BPM). No Gemini or ASR call was made. Song and supplied SRT remain authorized for private local internal testing only; public reuse rights are unverified. No upload was made.
+
+**CapCut editing availability:** the integrated Browser became available and was used through the official Web UI. The browser account matched MCP profile the connected account. A separate new PT05 project was created; the previous 2 s test, PT01/PT02 and Knowledge were not changed. CapCut accepted a 1080×1350/30 fps/714-frame visual-only MP4, the 48 kHz stereo WAV excerpt and the supplied SRT. Direct M4A upload failed with “Không thể chuyển mã”; the M4A was not retried. The editor visibly shows a separate video layer, audio layer and five caption clips. The CapCut PT05 editor (private) is available for review and edits. The visual base is flattened, though source footage remains in the media bin. Autosave/reopen persistence was not confirmed because the editor exposed no explicit saved indicator; the tab is left open. No export was started and publishing rights were not verified; this remains a private review draft.
+
+PT05 r7 render metrics remain historical only: 129.188 s wall / 153.719 s sampled CPU / 1,244,535,232 B sampled peak RSS / 714 frames / exit 0. They do not apply to r8. Targeted Music Effects unit tests now pass 8/8. The latest full regression is 79 passed, 1 failed; the known failure is the missing REST API native Final fixture, with HyperFrames Chrome capture stalled at frame 0/720. No regression was rerun for this visual-only proposal beyond its targeted effect test.
+
+**Next required action:** open the CapCut PT05 draft, review the live preview and lyric timing, and request edits or explicitly approve Gate B. Export and Gate C remain pending until the user reviews the exact result. Detailed machine-readable state: [continuation evidence](music/evidence/music-continuation-b50dfa5.json).
+
+## Earlier checkpoint from 77c85c4 · 2026-12-01
+
+**Historical status PARTIAL.** Song-first reached a local handoff. At that checkpoint, PT03/PT04 were awaiting reviews and PT05 was blocked for lack of a supplied song; the user has since supplied the song and SRT, and the continuation above supersedes those project statuses.
 
 | Scope | Status | Evidence |
 |---|---|---|
@@ -73,7 +96,7 @@ Tests do not substitute for human review. No new final/prototype video was rende
 ## Capability constraints and fallback
 
 - **HyperFrames native render: BLOCKED.** Latest recorded Chrome capture failure remains; use the verified local FFmpeg route only for compositions supported by its contract. No Full HD claim is inferred from older evidence.
-- **CapCut media upload: UNKNOWN.** Do not retry the unresolved file. Download completion was confirmed by the user, but no local output receipt independently verifies its profile, codec, watermark or checksum. Use local MP4/WAV/SRT/source handoff and user-mediated CapCut import if desired; cloud media editing remains unproven.
+- **CapCut MCP uploader: UNKNOWN.** The earlier unresolved uploader attempt was not retried. CapCut Web Browser UI upload is now verified for the PT05 test draft (MP4, WAV and SRT accepted); the original M4A failed transcoding and was replaced with the WAV excerpt. Do not generalize this Web UI result to MCP uploader capability or to other media/profile/export limits.
 - **ASR / sung lyrics: BLOCKED for this environment and benchmark.** Install or evaluate a pinned model only after a licensed, labeled sample and resource/license assessment are available; until then import and correct lyrics manually. Do not claim word karaoke without human timing evidence.
 - **Gemini / generated TTS: NOT USED.** Local deterministic and manual paths avoid cost and repeated calls.
 - **Advanced effects, all five production modes, full QA01–QA10 and MQS≥80: NOT VERIFIED.** Catalog labels prevent unsupported selections from being represented as working; manual human QA remains required.

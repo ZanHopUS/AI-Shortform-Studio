@@ -31,6 +31,27 @@ class MusicEffectsTests(unittest.TestCase):
         self.assertIn(r'\fnGeorgia',ass);self.assertIn('&H8AD5FF',ass);self.assertIn(r'\fnArial',ass)
         with self.assertRaises(ValueError):ass_caption(doc,1080,1920,segment_options={'line-1':{'color':'not-a-color'}})
 
+    def test_t05_highlights_first_lyric_word_after_music_marker(self):
+        doc=from_srt('1\n00:00:00,000 --> 00:00:01,000\n♪ Hello world ♪\n','fixture')
+        ass=ass_caption(doc,1080,1920,segment_options={'line-1':{'typography':'T05','color':'#F7F3FF'}})
+        self.assertIn(r'♪ {\1c&H7DBEE8&}Hello{\1c&HFFF3F7} world ♪',ass)
+
+    def test_t05_uniform_highlight_colors_the_entire_caption_line(self):
+        doc=from_srt('1\n00:00:00,000 --> 00:00:01,000\n♪ Hello world ♪\n','fixture')
+        ass=ass_caption(doc,1080,1920,segment_options={'line-1':{'typography':'T05','color':'#E8BE7D','highlight_mode':'uniform'}})
+        self.assertIn("{\\fnGeorgia\\i1\\1c&H7DBEE8\\",ass)
+        self.assertIn('♪ Hello world ♪',ass)
+        self.assertNotIn(r'{\1c&H7DBEE8&}Hello',ass)
+
+    def test_t05_supports_a_bounded_beat_pulse_inside_the_caption(self):
+        doc=from_srt('1\n00:00:00,000 --> 00:00:01,000\n♪ Hello world ♪\n','fixture')
+        options={'line-1':{'typography':'T05','color':'#F7F3FF','highlight_mode':'uniform','pulse_at_ms':183}}
+        ass=ass_caption(doc,1080,1920,segment_options=options)
+        self.assertIn(r'\t(183,283,\blur4)',ass)
+        self.assertIn(r'\t(283,583,\blur0.6)',ass)
+        with self.assertRaises(ValueError):
+            ass_caption(doc,1080,1920,segment_options={'line-1':{**options['line-1'],'pulse_at_ms':800}})
+
     def test_workflow_modes_never_bypass_gates_or_reduce_quality(self):
         for mode in ('Quick','Balanced','Creative Pro'):
             plan=workflow_plan(mode);self.assertEqual(plan['gate_policy'],'A/B/C required');self.assertFalse(plan['quality_reduction'])

@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0",
+  "date": "2026-12-01",
+  "branch": "dev",
+  "start_commit": "b50dfa5",
+  "status": "PARTIAL_PT03_PT04_ACCEPTED_PT05_CAPCUT_DRAFT_APPROVED_GATE_C_PENDING",
+  "projects": {
+    "music-pt03-tide-contrast": {
+      "revision": 1,
+      "state": "APPROVED",
+      "gate_a": "approved",
+      "gate_a_scope_sha256": "9e0af2e4f6825138904220aec17a2f83247db3b52a907d6fd352fab448364109",
+      "gate_b": "approved",
+      "gate_b_scope_sha256": "b3b08eee0ef3c486983eaea06de66c6a0a427790e58dbade3df27bf42bf6bc79",
+      "gate_c": "approved_exact_output",
+      "gate_c_scope_sha256": "05770451628642602b7af6a9d00c980613f416fb7a4c15409ef0fe43b0d3a15b",
+      "output": "projects/music-pt03-tide-contrast/output/mvp-music-e5ff67d9edae/video.mp4",
+      "output_sha256": "e5ff67d9edaeac7c22bb0591b7059b974e83ad63947e6695201ce85c6c36d81f",
+      "profile": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "duration_seconds": 32,
+        "frames": 960
+      },
+      "handoff_integrity": "verified",
+      "technical_qa": "PASS",
+      "human_qa": "partial_pending_listening_and_visual_review",
+      "mqs": null,
+      "render_metrics": {
+        "wall_seconds": 320.515,
+        "cpu_seconds_sampled": 326.188,
+        "peak_rss_sampled_bytes": 943480832,
+        "exit_code": 0,
+        "last_frame": 960
+      }
+    },
+    "music-pt04-water-pulse": {
+      "revision": 1,
+      "state": "APPROVED",
+      "gate_a": "approved",
+      "gate_a_scope_sha256": "f71587409649dea6eb008794fcc8297cc3a0980b782ef0634a034d8f12191c83",
+      "gate_b": "approved",
+      "gate_b_scope_sha256": "c0f452ae47dafaae56f959151d3bb8ee1931d2110e749ecffcddfabc532f7198",
+      "gate_c": "approved_exact_output",
+      "gate_c_scope_sha256": "73a69f0922e1410db7cf07071bde68724731efc65d74f8ec92e8c2bfcbb0bb72",
+      "output": "projects/music-pt04-water-pulse/output/mvp-music-5c808b6e5078/video.mp4",
+      "output_sha256": "5c808b6e5078de88ed3f38aeebabe60f08d66b7924c2682f512c152fab5dd8a8",
+      "profile": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 60,
+        "duration_seconds": 18,
+        "frames": 1080
+      },
+      "handoff_integrity": "verified",
+      "technical_qa": "PASS",
+      "human_qa": "partial_pending_listening_and_visual_review",
+      "mqs": null,
+      "render_metrics": {
+        "wall_seconds": 116.766,
+        "cpu_seconds_sampled": 130.344,
+        "peak_rss_sampled_bytes": 1212588032,
+        "exit_code": 0,
+        "last_frame": 1080
+      }
+    },
+    "music-pt05-beauty-beat": {
+      "revision": 8,
+      "state": "STORYBOARD_REVIEW",
+      "gate_a": "existing_gate_a_carried_forward_same_story_scope",
+      "gate_a_scope_sha256": "9a0934afeeb1c11eadbe3ef8bd63f263c2736327d2d270050bc7b3970e7dc2c3",
+      "gate_b": "user_approved_capcut_draft_2026-12-01; approval recorded for cloud draft, no immutable snapshot checksum verified",
+      "gate_c": "not_started_no_r8_render",
+      "storyboard": "projects/music-pt05-beauty-beat/creative/storyboard-r8.html",
+      "storyboard_sha256": "ddcba6e582aeb240da4fc5a1461d8fcb41f5b45b15650d58618961126b688fc9",
+      "creative_revision": "Uniform white lyric lines (#F7F3FF), Georgia italic T05 typography, dark outline retained; one soft blur/glow pulse 400 ms on final cue at excerpt 18.976s, 183ms after cue start, at cached beat after strongest cached 2s RMS window.",
+      "lyrics_alignment": "imported_srt_line_cues; unchanged; no word-level karaoke",
+      "audio_analysis": {
+        "library": "librosa 0.11.0",
+        "tempo_bpm_estimate": 129.19921875,
+        "cache_hit": true,
+        "peak_window_source_seconds": [
+          96,
+          98
+        ],
+        "cached_beat_source_seconds": 98.29
+      },
+      "rights": "private CapCut draft prepared at user direction; public reuse and publishing rights are not verified",
+      "render": "no local r8 export; CapCut editable draft prepared for review; Gate C not started",
+      "browser_capability": {
+        "status": "VERIFIED_PARTIAL",
+        "evidence": "Used official integrated Browser UI in CapCut Web under the same account previously verified in MCP. Created a separate cloud draft, uploaded a 23.8s 1080x1350/30fps visual-only base, converted WAV excerpt and supplied SRT. Timeline has a video layer, audio layer and five editable lyric cues aligned across 0–23.8s. All cues set to white #ffffff, Oranienbaum-Rg italic size 12; final cue alone has white glow (intensity 20, size 14) and entrance animation 'Hiện dần' 0.5s. Project remains unexported; Gate B/C approvals remain pending.",
+        "session_created": true,
+        "upload_performed": true,
+        "uploaded_assets": [
+          "creative/capcut-pt05-r8-visual-base-714f.mp4 (H.264, 1080x1350, 30 fps, 714 frames, 23.8s, SHA-256 DE064A0603805F747EC16F62D9583DD67B652476A0ACC7EE02E1EE5793ED5765)",
+          "input/asset-435dc19fa40a89e6f294718e.mp4 (source footage; retained in CapCut media bin)",
+          "input/asset-6f35d2e808b4e25f356de9fb.mp4 (source footage; retained in CapCut media bin)",
+          "creative/capcut-pt05-r8-excerpt.wav (PCM s16le, 48kHz stereo, 23.8s, source excerpt 79.314–103.114s)",
+          "output/mvp-music-b4043e56e94a/captions.srt (5 line-level cues, 0–23.8s)"
+        ],
+        "m4a_upload": "failed with visible CapCut 'Không thể chuyển mã'; not retried; WAV transcode workaround succeeded",
+        "save_status": "UNKNOWN: project ID and editor URL are live, but no explicit saved/synced state was exposed; kept editor open and did not reload so unsaved edits are not discarded",
+        "draft_exported": false,
+        "gate_b": "approved_by_user_for_capcut_draft; snapshot_checksum_not_verified",
+        "gate_c": "pending",
+        "fallback": "User can open the private CapCut project to inspect and adjust editable lyrics/audio. The visual base is flattened; original uploaded footage remains available in the project media bin."
+      },
+      "prior_r7_output": {
+        "output": "projects/music-pt05-beauty-beat/output/mvp-music-b4043e56e94a/video.mp4",
+        "output_sha256": "b4043e56e94a00660dfc642a4cbdf022127df2c2487e97aa08578c3f123955e0",
+        "status": "superseded_by_r8; Gate C not approved"
+      }
+    }
+  },
+  "regression": {
+    "command": ".tools/python-env/Scripts/python.exe -m unittest discover -s tests -t . -p 'test_*.py'",
+    "result": "79_passed_1_failed",
+    "tests": 80,
+    "duration_seconds": 147.141,
+    "failure": "tests.integration.test_batch02.Batch02Integration.test_approved_production_exports_and_receipts",
+    "failure_reason": "Missing REST API native Final fixture; existing HyperFrames Chrome capture blocker at 0/720 frames"
+  },
+  "knowledge": {
+    "active_entries_found_in_pt03_pt04_pt05": 0,
+    "promotion_performed": false
+  },
+  "preserved": [
+    "PT01",
+    "PT02",
+    "existing Knowledge Library"
+  ],
+  "external_actions": {
+    "gemini_calls": 0,
+    "external_uploads": 5,
+    "publishes": 0,
+    "commits": 0,
+    "pushes": 0,
+    "capcut_cloud_edits": 1
+  }
+}
