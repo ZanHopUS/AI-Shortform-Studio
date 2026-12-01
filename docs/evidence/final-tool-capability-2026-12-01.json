@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-01",
+  "branch": "dev",
+  "baseline_commit": "0f71f3c",
+  "scope": "read-only final capability audit; registry/docs updated; no product/provider mutation",
+  "status_taxonomy": ["VERIFIED", "PARTIAL", "DOCUMENTED", "BLOCKED", "UNKNOWN", "NOT_SUPPORTED", "NOT_TESTED"],
+  "capcut": {
+    "plugin_version": "0.3.3",
+    "mcp_schema_count": 30,
+    "official_skill_count": 9,
+    "profile_read": "VERIFIED",
+    "draft_serial_collaboration": "VERIFIED_TEXT_ONLY",
+    "general_upload": "UNKNOWN; do not retry unresolved fixture",
+    "media_timeline_roundtrip": "NOT_TESTED",
+    "template_search_preview": "VERIFIED_DISCOVERY_ONLY",
+    "material_search": "VERIFIED_DISCOVERY_ONLY",
+    "export_file_qa": "NOT_TESTED",
+    "desktop": "NOT_TESTED",
+    "auto_lyrics_web_generation": "NOT_SUPPORTED_PER_OFFICIAL_HELP",
+    "generation_ai_lab_caption_jobs": "NOT_TESTED_NO_TASK_SUBMITTED",
+    "paid_actions": "NONE",
+    "schema_evidence": "docs/evidence/capcut-mcp-schemas-2026-12-01.md",
+    "live_evidence": "docs/evidence/capcut-expanded-verification-2026-12-01.json"
+  },
+  "render": {
+    "hyperframes": {"version": "0.9.106", "cli_version_help": "VERIFIED", "current_render": "BLOCKED", "last_failure": "Chrome Target closed; crashpad; 9.563s", "historical_render_success": "Batch 1 79.676s; not current recovery"},
+    "ffmpeg": {"version": "7.1", "synthetic_full_decode": "VERIFIED", "native_vietnamese_motion_fixture": "VERIFIED", "path_note": "Use pinned executable; bare command resolves broken shim"},
+    "ffprobe": {"version": "2023-02-13-git-2296078397", "fixture_metadata": "VERIFIED"},
+    "gsap": {"status": "PARTIAL", "version_note": "vendor hash indicates 3.15.0; package alias metadata 3.14.2"}
+  },
+  "media_audio": {
+    "python": "3.12.6",
+    "numpy": "2.2.6",
+    "scipy": "1.18.1",
+    "librosa": {"version": "0.11.0", "cold_seconds": 29.41, "cache_hit_seconds": 0.072, "synthetic_click_precision": "11/13", "synthetic_click_recall": "11/11", "real_song_bpm": "unverified"},
+    "faster_whisper": {"version": "1.2.1", "spoken_vi_sample_wer": 0.1, "singing_ground_truth": "NOT_AVAILABLE"},
+    "whisperx": "NOT_INSTALLED",
+    "demucs": "NOT_INSTALLED",
+    "audio_separator": "NOT_INSTALLED"
+  },
+  "gemini": {
+    "adapter": "project REST adapter",
+    "historical_synthetic_video_request": "HTTP 200; OCR errors; audio perception not proven",
+    "historical_authorized_tts_request": "HTTP 200; 120 input tokens, 571 audio tokens",
+    "tier": "user-confirmed Free Tier; billing dashboard not independently verified",
+    "app_quota_guard": "local configured cap, not provider quota",
+    "calls_during_this_audit": 0
+  },
+  "regression_history": {
+    "batch01": "13/13 PASS",
+    "music_unit": "40/40 PASS",
+    "music_targeted": "17/17 PASS",
+    "music_integration": "12/13; known existing Knowledge Final absent",
+    "rerun": false
+  },
+  "mutation_counts": {"uploads": 0, "gemini": 0, "tts": 0, "capcut_edits": 0, "generation": 0, "publish": 0, "commits": 0, "pushes": 0},
+  "deliverables": [
+    "docs/FINAL_TOOL_CAPABILITY_REPORT.md",
+    "docs/TOOL_SELECTION_MATRIX.md",
+    "docs/music/MUSIC_COMPLETION_IMPLEMENTATION_PROMPT.md",
+    "knowledge/tools/README.md",
+    "knowledge/tools/render-and-edit.md",
+    "knowledge/tools/media-audio.md",
+    "knowledge/tools/gemini.md",
+    "knowledge/tools/studio-core.md",
+    "knowledge/tools/workflows.md"
+  ]
+}

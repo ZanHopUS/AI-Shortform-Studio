@@ -1,81 +1,33 @@
-# Render và chỉnh sửa
+# Render, animation, and CapCut registry
 
-## HyperFrames
+Updated 2026-12-01. Full capability and evidence tables: [Final Tool Capability Report](../../docs/FINAL_TOOL_CAPABILITY_REPORT.md#capcut--ba-lớp-khả-năng).
 
-- Local: CLI 0.9.106, Node 24.14.1; launcher chính thức `node .agents/skills/hyperframes/scripts/plugin-cli.mjs --cli-version 0.9.106`, cache npm riêng, offline. `--version` và `--help` **VERIFIED** ngày audit. Source pin và skills-lock là `heygen-com/hyperframes` v0.9.106; package khai báo Apache-2.0. [Upstream](https://github.com/heygen-com/hyperframes), [CLI](https://hyperframes.app/docs/5-packages/cli).
-- I/O: HTML/CSS/JS + GSAP, asset/audio → preview, PNG snapshots, MP4/WebM; tham số render/profile trong CLI. 1 worker theo chính sách dự án. Local compute không có phí provider; CPU/RAM/Chrome/FFmpeg phụ thuộc môi trường. Cloud, AWS/GCP, share/publish, assets/model trả phí không được tự dùng.
-- Bằng chứng: Batch 1 từng render 6s native 1080×1920. Sau đó composition thực và fixture 1s lỗi; lần khôi phục tại `artifacts/music-mvp2/hyperframes-results.json` fail 9,563s; Chrome crashpad/`Target closed` trong stderr. **Render hiện tại BLOCKED**, không suy từ version/old PASS. Không lặp lại cấu hình đã thất bại sau hai vòng phục hồi; chưa có render probe mới trong audit. FFmpeg-only là fallback được người dùng chấp thuận cho composition phù hợp, không tuyên bố equivalent.
-- Cơ hội chưa khai thác (CLI help của bản cài): `audio`, `beats`, `normalize-audio`, `grade-compare`, `compare`, `timeline`, `keyframes`, `measure`, `transcribe`, `tts`, `remove-background`; **DOCUMENTED**, chưa xác minh chất lượng, mô hình, license, resource hay tính miễn phí. Không giả định tất cả chạy offline. Skill local có thể thay đổi độc lập CLI; xem skill trước khi dùng và không gửi telemetry khi chưa được phép.
-- Kết hợp: timeline/project → HyperFrames composition → MP4 + editable HTML → FFmpeg audio/QA → handoff; vẫn giữ A/B/C và kiểm tra output thực.
+## HyperFrames 0.9.106
 
-## CapCut MCP 0.3.3
+- Node 24.14.1; CLI version/help verified. HTML/CSS/JS/GSAP source and media are intended input; output preview/snapshots/video.
+- Current render **BLOCKED**: latest Chrome capture ended `Target closed` after 9.563s. Another 1s fixture timed out at 60s before capture/log. Older 6s native Full HD render passed in Batch 1 (79.68s; sampled tree RSS 1.70 GB), but it does not supersede newer failures.
+- CLI help documents `timeline`, `keyframes`, `compare`, `measure`, `audio`, `beats`, `transcribe`, `tts`, `remove-background`, preview and normalization. Individual commands/models/quality are **DOCUMENTED/NOT_TESTED**; whisper.cpp and Kokoro were absent in the prior doctor report.
+- Use native FFmpeg only for compositions that fit its capabilities; do not call this HyperFrames or an editable native CapCut draft. Do not retry the same failing launcher conditions.
 
-- Trước lần thử dưới đây, người dùng gắn @Browser: Node REPL và browser tích hợp **PASS**, đọc được tab CapCut Web; MCP profile **PASS**. Lúc đó người dùng xác nhận Web và MCP là hai tài khoản khác nhau. Video tổng hợp 2s 360×640 H.264/AAC được tạo local.
-- Lần thử tiếp theo: người dùng đổi tài khoản Web; nickname Web và MCP khớp, chưa so sánh được định danh ổn định. Đã chạy uploader chính thức với media tổng hợp được phép, phiên chạy không trả kết quả sau hơn một phút và bị dừng; result file rỗng, **upload UNKNOWN** (có thể đã nhận một phần, không tự gửi lại). Chưa có session/draft, chưa kiểm chứng Edit, save, round-trip, export hoặc chi phí. Không dùng thông tin đăng nhập và không sửa project Music. Cần khôi phục trạng thái upload trước khi thử lại.
-- Cập nhật sau đó: Web space hiển thị 0 B và không có tệp thử trong danh sách; điều này **không chứng minh** VOD upload thất bại. Dùng builder chính thức tạo draft mới chỉ gồm chữ, không upload lại: `start_stdraft_session`, `check_stdraft_state`, `push_stdraft_snapshot` thành công; snapshot trả TEXT và editor tích hợp đã mở với collaborator trùng nickname. **PASS tạo/lưu và mở editor draft chỉ-chữ**, chưa kiểm tra user-edit→snapshot→save, video, hiệu ứng, export hay phí cụ thể. Không ghi session ID hay URL riêng vào Git.
-- User đã chỉnh chữ trên Web; `check_stdraft_state` báo stale và `get_stdraft_snapshot` trả đúng nội dung user. Builder thêm một lớp chữ khác trên snapshot mới; `push_stdraft_snapshot` trả bản đã lưu chứa cả hai chữ. **PASS cộng tác với một lần sửa tuần tự**, chưa kiểm thử conflict đồng thời. Editor báo xuất xong draft chữ tại 720p/30fps MP4; download event timeout nên **chưa xác minh file thực tế**. Không xác nhận được chi phí từng tính năng từ phản hồi. Video nguồn/effect vẫn chưa kiểm thử; upload gốc còn UNKNOWN.
-- Người dùng sau đó báo **đã tải được video**; chưa xác định được đường dẫn file tải để kiểm tra metadata hoặc full decode. Trạng thái download: người dùng xác nhận, file kỹ thuật **NOT VERIFIED**.
-- Profile **VERIFIED** ngày audit; catalog 30 tools. `search_capcut_material` nhạc/font/effect có kết quả ở MH01/Batch 2-R; giá và quyền từng asset **UNKNOWN**. [Schema snapshot](../../docs/evidence/capcut-mcp-schemas-2026-12-01.md), [kết nối](../../docs/CAPCUT_INTEGRATION.md), [lỗi browser](../../docs/TOOL_CAPABILITY_REGISTRY.md).
-- 9 skills chính thức: `capcut-stdraft-builder`, `capcut-upload`, `generate-media`, `mcp-auth`, `motion-video`, `presentation-slides`, `search-templates`, `video-editing`, `web-collaborative-editing`. Đường `<user-home>/.codex/plugins/cache/CapCut/CapCut/0.3.3/skills/<skill>/SKILL.md`.
-- Cloud draft chỉ-chữ và round-trip tuần tự đã được kiểm chứng như trên; video upload còn **UNKNOWN**. Captions, music/effects, templates, AI rough cut và generation được tài liệu mô tả nhưng chưa xác minh đầy đủ quyền hoặc giá. Auto caption không chứng minh Auto Lyrics; xử lý conflict đồng thời và CapCut Desktop read/edit vẫn **NOT VERIFIED**.
-- I/O dự kiến: media → upload VID/URI → STDraft session → cloud Web editor; import MP4 HyperFrames không biến layers HTML/GSAP thành layer editable. Manual MP4/WAV/SRT/HTML handoff là đường hiện có. Asset rights/cost kiểm từng tài khoản, khu vực, nền tảng; [US Materials License](https://www.capcut.com/clause/material-license-agreement) chỉ nêu điều khoản Mỹ, không tự áp cho tài khoản Việt Nam. Không upload private media, gọi generation, lưu cloud hoặc xác nhận phí ngoài scope.
+## HTML/CSS/JS, GSAP, Browser Use
+
+- Local HTML/CSS/JS and FFmpeg graphics passed a synthetic VI motion sample. HyperFrames skill requires seek-safe deterministic timeline animation. GSAP vendor hash evidence identifies 3.15.0 while alias metadata stated 3.14.2; reconcile only before pin-sensitive work.
+- Codex integrated Browser Use was verified on CapCut Web, including one sequential text-edit flow; it cannot operate native Desktop or imply general MCP edit capability.
 
 ## FFmpeg / FFprobe
 
-- Local FFmpeg 7.1 Gyan, FFprobe 2023 git; `ffmpeg`/`ffprobe -version` và synthetic 5-frame null decode + ffprobe 30-frame fixture **VERIFIED** ngày audit. Batch MH01 native synthetic 1080p và Music prototype là evidence riêng, không chứng minh HyperFrames.
-- I/O formats tùy binary; dùng ffprobe JSON/stream/frame, FFmpeg decode/encode, mix, captions ASS/SRT, audio ducking, scene score. `ass`, `subtitles`, `loudnorm`, `sidechaincompress`, `scdet`, `astats` có trong filter list local. [Filters](https://ffmpeg.org/ffmpeg-filters.html), [source](https://git.ffmpeg.org/gitweb/ffmpeg.git), [legal](https://ffmpeg.org/legal.html).
-- Build bật `--enable-gpl --enable-version3`, `libx264`, `libass`; FFmpeg có thể LGPL hoặc GPL tùy build. Giữ notice/source requirements và kiểm tra codec/font/asset riêng trước phân phối; không đồng nhất license phần mềm với bản quyền video. Không có quota provider; CPU/RAM/ổ đĩa và codec là giới hạn.
-- Probe CapCut fixture ngày 2026-12-01: workspace `.tools/ffmpeg/bin/ffprobe.exe` đọc được H.264/AAC, 360×640, 30 fps, 2 s; `.tools/ffmpeg/bin/ffmpeg.exe` full-decode null output exit 0. `ffmpeg`/`ffprobe` lệnh trần lại resolve sang Python Panda3D shim và lỗi Windows `WinError 623`; gọi binary pin bằng đường dẫn đầy đủ đến khi PATH được sửa có chủ sở hữu/approval phù hợp. Đây kiểm chứng fixture tổng hợp, chưa phải CapCut-export QA.
-- Cơ hội: tận dụng `scdet`, loudnorm 2-pass, waveform/ebur128, sidechain, ASS động, video segmentation/concat và per-filter probing khi phù hợp; nhiều khả năng chỉ DOCUMENTED/listed, cần fixture trước khi tuyên bố PASS. Không thay thế editor hoặc render engine tổng quát.
+- Pinned binaries: `.tools/ffmpeg/bin/ffmpeg.exe` 7.1 (Gyan essential, GPL/version3 build with libx264/libass); `.tools/ffmpeg/bin/ffprobe.exe` 2023-02-13 git. Synthetic VI 1080×1920 motion/audio decode and fixture metadata/full decode passed.
+- Always call these pinned executables by explicit path: bare `ffmpeg`/`ffprobe` resolved to a Panda3D shim and failed with WinError 623.
+- Filters `ass`, `subtitles`, `loudnorm`, `sidechaincompress`, `scdet`, `astats` are present; presence is not filter-specific QA. FFmpeg has no provider cost, but codec/font/asset license and GPL distribution obligations remain.
 
-## CapCut Capability Verification — 2026-12-01
+## CapCut 0.3.3
 
-Đợt mở rộng dùng đúng plugin CapCut 0.3.3 và 30 tool schemas tại [snapshot](../../docs/evidence/capcut-mcp-schemas-2026-12-01.md), cùng 9 skill chính thức tại cache local: `capcut-stdraft-builder`, `capcut-upload`, `generate-media`, `mcp-auth`, `motion-video`, `presentation-slides`, `search-templates`, `video-editing`, `web-collaborative-editing`. Browser Use trong Codex và CapCut Web tab đều hoạt động; MCP profile hiện trả nickname `Hợp Trịnh Văn775`. Không lưu account ID, session ID, signed URL hay credential trong repo.
+- 30 tool schemas and all 9 skills are inventoried in [final report](../../docs/FINAL_TOOL_CAPABILITY_REPORT.md#capcut--ba-lớp-khả-năng); full declarations in [schema snapshot](../../docs/evidence/capcut-mcp-schemas-2026-12-01.md).
+- **VERIFIED limited:** profile read; text-only draft create/read/push/open; one serial human Web edit + MCP snapshot reconcile + separate text add without losing either text. Simultaneous conflicts, native timeline layers, Desktop and export file are not verified.
+- **UNKNOWN:** uploader for `synthetic-capability-20261201.mp4` (2s, 360×640, H.264/AAC, 25,326 bytes, SHA256 in evidence). Never retry this exact media until upload state is resolved. User later reported another download/upload success; no independent filename/bytes receipt exists in the final audit artifacts.
+- Search tools returned catalog/template discovery only. Builder skill documents atomic video/audio/text/template/effect/filter/transition/caption operations, but provider round-trip is untested. No Auto Lyrics generation via Web MCP; Help documents mobile-only generation.
+- Stop at any credits, purchase or Pro barrier. Search metadata does not prove cost or rights. No Music projects modified.
 
-### Bằng chứng thực tế
+## Interchange rule
 
-| Capability | Trạng thái | Bằng chứng / giới hạn |
-|---|---|---|
-| Draft cloud, quyền Edit tuần tự | **VERIFIED — giới hạn** | Draft text-only cũ: người dùng sửa trên Web → MCP phát hiện stale → lấy snapshot đúng nội dung người dùng → thêm lớp chữ → push thành công và giữ cả hai thay đổi. Không chứng minh xung đột đồng thời hoặc mọi loại layer. |
-| Đọc snapshot | **VERIFIED — giới hạn** | Đọc lại bản server mới nhất: root 360×640, duration 2.000 ms, hai TEXT và hai PATCH; không có video/audio segment. |
-| Lưu/mở draft | **VERIFIED — text-only** | `push_stdraft_snapshot` thành công; tab Web/preview của draft được mở. |
-| Export/download | **VERIFIED — UI báo hoàn tất; file chưa QA** | CapCut Web hiển thị `Đã xuất` và nút `Tải xuống`; người dùng xác nhận đã tải được ở vòng trước. File cục bộ chưa có đường dẫn được cung cấp/đối chiếu nên FFprobe, full decode, checksum, watermark và profile thực tế chưa được xác nhận độc lập. Profile 720p/30 chỉ là lựa chọn trong lần export đã ghi nhận; chưa đủ bằng chứng từ file đầu ra. |
-| Upload media | **UNKNOWN / BLOCKED** | Upload lần cũ có private result 0 byte. Lần probe mới dùng `synthetic-capability-20261201.mp4` (2 s, 360×640, 30 fps, H.264/AAC, 25.326 byte, SHA-256 trong evidence JSON); FFprobe metadata và FFmpeg full decode exit 0. Uploader chính thức nhận credential handoff trong memory nhưng không trả output sau khoảng 80 s; bị ngắt, result file không tìm thấy. Có thể upload bytes/finalize dang dở; không retry cùng tệp và không đánh dấu fail/pass. |
-| Tìm material | **VERIFIED — discovery only** | `search_capcut_material` trả 3 mục cho music, SFX, font, text effect, text template, face effect, transition, filter; `video_effect` trả 0 cho query probe. Không thêm material vào draft. Giá, quyền thương mại/TikTok, vùng tài khoản và watermark không được kết quả xác nhận. |
-| Tìm template | **VERIFIED — discovery only** | Search → poll → preview hoàn tất, tổng 3 template. Metadata có `mute`/`is_post_mute` nhưng không phải giấy phép; chưa apply template. |
-| Captions / lyrics | **DOCUMENTED; NOT TESTED** | Có `auto_caption_submit/query` cho speech recognition, không tương đương lyrics extraction hoặc karaoke word timing. Chưa gửi task vì quota/giá cho lần xử lý này không được chứng minh trước khi chạy. |
-| AI editing / rough cut | **DOCUMENTED; BLOCKED FOR SAFE TEST** | Có start/poll/respond tools, nhưng thiếu video VID đã xác nhận và tool không đưa bảo đảm không tính credit trước submit. Không start task để tránh phí. |
-| Video/audio trim, split, timeline, keyframes | **NOT VERIFIED qua MCP** | MCP exposes upload, URL resolution, STDraft snapshot ops, background music, captions, template, AI Lab; không có thao tác trim/split/keyframe phổ quát trong tool surface. Có thể người dùng làm trong Web/Desktop UI; snapshot cho thấy khả năng sửa tuần tự văn bản, chưa chứng minh round-trip mọi segment native. |
-| Typography/animation/effects/transitions/filters | **SEARCH VERIFIED; application NOT VERIFIED** | Có catalog tools và kết quả search; hiện chưa áp vào draft, chưa chứng minh keyframe, motion curve hay effect parameters được bảo toàn qua snapshot/save/export. UI có menu tương ứng; thao tác cuối cùng cần người dùng làm hoặc duyệt trên Web nếu không có builder API được tài liệu hóa. |
-| Export 1080p, 30/60 fps, watermark, CapCut Desktop | **NOT VERIFIED** | Chưa chạy export mới vì profile/chi phí/quyền chưa được xác nhận ở UI và không có local file để FFprobe. Desktop không có session evidence trong đợt này. |
-
-Lượt search không submit generation hoặc AI Lab task, không áp dụng tài nguyên, không có credit deduction được báo. CapCut Help hiện nói **1 credit = US$0.01** và credits bị trừ khi dùng AI feature ([credits](https://www.capcut.com/help/credits-in-capcut)); không chạy các tool có nguy cơ tiêu credits. CapCut nêu Pro-only materials/settings có thể chặn export hoặc bắt buộc watermark removal phải Pro; tài liệu Help nói 60fps/No Watermark có thể bị khóa tùy plan ([export/Pro](https://www.capcut.com/help/join-capcut-pro-for-exporting)). 1080p/2K/4K phụ thuộc platform, browser, phần cứng và độ phân giải nguồn ([export resolution](https://www.capcut.com/help/export-videos-in-capcut)). Vì vậy không suy ra mọi thao tác export/search miễn phí ở tài khoản/region này; dừng nếu UI hiện Pro/credit/purchase prompt. CapCut Trust Center yêu cầu dùng asset có nhãn `Commercial Use` cho mục đích thương mại ([Legal](https://www.capcut.com/trust/legal)); license tài nguyên vẫn phải kiểm item-specific, territory và nền tảng, không coi kết quả search hoặc `is_post_mute=false` là giấy phép. Terms/Materials License theo locale cần được xem riêng cho TikTok và khu vực Việt Nam.
-
-### Tool surface: 30 MCP tools
-
-- **Identity + upload:** `capcut_get_profile`, `capcut_asset_upload_credential`, `capcut_attachment_upload`.
-- **Media references:** `capcut_batch_media_url`.
-- **AI rough cut/plan:** `capcut_ailab_start_edit`, `capcut_ailab_poll_edit_progress`, `capcut_ailab_submit_plan_response`, `editing_plan`.
-- **Speech captions:** `auto_caption_submit`, `auto_caption_query`.
-- **Draft lifecycle:** `start_stdraft_session`, `check_stdraft_state`, `get_stdraft_snapshot`, `push_stdraft_snapshot`.
-- **Catalog / audio / template:** `search_capcut_material`, `background_music`, `capcut_template_search`, `capcut_template_search_poll_v2`, `templates_preview_v2`.
-- **Image/video generation:** `prepare_for_image_generation`, `capcut_image_generate`, `prepare_for_video_generation`, `capcut_video_generate`, `capcut_generation_poll`, `capcut_generation_cancel`, `capcut_get_generation_card`, `generation_result`, `billing_confirmation`.
-- **Preview / tracking:** `video_preview`, `prepare_local_tracking`.
-
-Tool listing/schema is not proof that a service operation is available, free, authorized, or round-trip safe. CapCut Skills are instructions and validators, not extra MCP endpoints. `capcut-stdraft-builder` supports its documented atomic caption/material operations; it is not a general timeline editor. `motion-video` routes authored graphics to HyperFrames/FFmpeg or draft handoff; CapCut does not convert HTML/GSAP layers to editable timeline layers.
-
-### Hybrid Collaborative Editing proposal
-
-1. **Codex/local owns deterministic source:** project timeline, scene versions, audio/lyrics/caption source, HyperFrames HTML and FFmpeg outputs. Keep local immutable source and checksums; render media only for authored motion and local QA.
-2. **CapCut Web owns finishing:** import only after a confirmed successful upload (`vid` plus finalize) or a user import; edit footage, typography, effects, transitions and final polish in the Web editor. Use account catalog only after checking each item's license/price. Never treat preview MP4 as editable source.
-3. **Collaboration is serial:** fetch latest snapshot, preserve user edits, modify only supported STDraft operations, compare base package and push once. On stale/conflict: fetch and reconcile; no blind overwrite. Human UI review remains required for unsupported native timeline elements.
-4. **QA/handoff:** export in Web only after profile/price selection is visible and allowed. Use local FFprobe/full decode on the resulting file; retain MP4/WAV/SRT and native project/export metadata. If download path is missing, user supplies the file/path; do not claim encode QA.
-5. **Fallback:** if upload/MCP media integration is uncertain, user imports media in CapCut Web and tells Codex its exact filename and confirms it is visible; if native editing/export unavailable or paid, finish with local FFmpeg/HyperFrames where verified and deliver source/MP4 for manual CapCut handoff.
-
-### Music Completion — narrower recommendation
-
-- Keep deterministic local audio analysis, song segment selection, lyric/SRT correction, timestamping, style profile, storyboard and MQS/QA as Studio-owned; these do not depend on CapCut cloud edit.
-- Use CapCut MCP only for documented material/template discovery, account profile, caption batch when the user wants CapCut speech recognition, and sequential text/caption/material draft ops proven by the 2-layer text test.
-- Do not make CapCut the lyrics transcription or karaoke timing engine. Auto captions are speech recognition; validate against user lyrics/audio and use local ASR/alignment/FFmpeg for timed lyrics.
-- For native clips/effects/keyframes, make them a manual Web step until a media upload and native segment round-trip are verified at no cost. Keep Gate A/B/C and leave project Music approved versions untouched.
-- Run one combined review on a short user-approved Music revision only after the file/upload/profile prerequisites are available; don't separately probe paid AI Lab, captions or generations.
+Studio Unified Timeline remains source of truth. CapCut gets user-imported MP4/WAV/SRT/source bundle. A flattened MP4 does not preserve HTML/GSAP layers. CapCut snapshot operations are serial only: fetch current version, reconcile, push once; on stale/conflict re-fetch and never overwrite blindly.

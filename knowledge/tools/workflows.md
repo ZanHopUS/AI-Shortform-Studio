@@ -1,15 +1,14 @@
-# Ma trận phối hợp
+# Workflow tool selection
 
-Trạng thái phía dưới nói về đường hiện có, không tự cấp phép upload, render hay phê duyệt.
+Updated 2026-12-01. This short page is the task router; status details in [final report](../../docs/FINAL_TOOL_CAPABILITY_REPORT.md#5-selection-matrix--music-chess-knowledge).
 
-| Bước | Music | Chess (định hướng, chưa triển khai) | Knowledge |
+| Work | Default | Optional finishing | Current caveat |
 |---|---|---|---|
-| Input & quyền | File audio/video + quyền bản ghi/lời/nền tảng riêng; FFprobe/hash | PGN/FEN/ngữ cảnh do người dùng cấp; quyền nguồn | Source/claims và media được cấp quyền; FFprobe/hash |
-| Phân tích | Librosa/SciPy beat + ASR tùy chọn; timing nghe/sửa tay | Ứng viên python-chess hợp lệ nước đi/PGN; Stockfish UCI khi được duyệt và kiểm chứng, không dùng LLM làm trọng tài luật | FFprobe, hard-cut/keyframes, faster-whisper; Gemini proxy nếu được phép |
-| Sáng tạo/gate | Music brief, lyrics theo dòng/word đã xác minh; A/B thật | Dùng timeline và creative chung; code Chess chưa có | Creative brief, hooks, storyboard, A/B thật |
-| Hình/motion | FFmpeg native phù hợp, hoặc HyperFrames sau khi hồi phục | Dữ liệu bàn cờ → SVG/HTML/GSAP → HyperFrames khi hoạt động, FFmpeg fallback phù hợp; chỉ đề xuất | HyperFrames composition khi hoạt động; FFmpeg fallback phù hợp |
-| Audio/caption | FFmpeg mix + ASS/SRT, quyền lyric; không bịa timing | Audio cấp quyền + captions | TTS có phép hoặc WAV; FFmpeg duck + SRT |
-| QA/bàn giao | FFprobe/full decode + nghe/xem + checksum; Gate C | Kiểm chứng nước đi, thời gian, nghe/xem + Gate C | Coverage narration, ffprobe/full decode, checksum + Gate C |
-| CapCut | Manual handoff MP4/WAV/SRT/source | Tương tự | Tương tự; cloud editing BLOCKED |
+| Music analysis | FFprobe + Librosa + NumPy/SciPy + cached faster-whisper draft | Gemini with explicit scope/verified current quota | Singing alignment is unbenchmarked; CapCut Auto Lyrics is not a Web MCP feature |
+| Music visuals | HTML/CSS/GSAP source + FFmpeg fallback | HyperFrames when native capture works | Latest HyperFrames render BLOCKED; FFmpeg is not editable CapCut timeline |
+| Chess explainer | Structured PGN/timeline + HTML/SVG/Canvas/GSAP | FFmpeg/HyperFrames; optional CapCut manual finishing | No chess-specific output benchmark; confirm notation/timing |
+| Knowledge short | Existing Knowledge production + skills + checks/checkpoints | FFmpeg; CapCut text-only serial edit | Preserve existing Knowledge flow; integration native Final missing in prior regression |
+| Template-based | CapCut search → preview → human selects/applies | Local custom composition if rights/cost uncertain | Search/preview only verified; apply/replacement/export untested |
+| Hybrid | Studio authors/renders overlays/audio; user imports MP4/WAV/SRT into CapCut | Serial text/caption/material snapshot operations where supported | Upload unknown; flattened clip loses layers; no bidirectional conversion |
 
-Các workflow chỉ là gợi ý phối hợp. Không gọi Gemini nếu không cần; giữ cache theo input/options/version và kiểm checksum; không dùng audio/video trái phạm vi cấp quyền. Không upscale âm thầm, không cài model hay phụ thuộc mới trong audit.
+Single timeline authority remains Studio before transfer. Once editing natively in CapCut, CapCut owns that editor state; export source package and reconcile manually. Never silently infer upload, edit, license, free tier, or export capability from an integration name.

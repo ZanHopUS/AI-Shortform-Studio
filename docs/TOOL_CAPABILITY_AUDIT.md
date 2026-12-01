@@ -1,5 +1,7 @@
 # Tool Capability Audit — AI Short-form Studio
 
+> Historical snapshot. Superseded for current status by [FINAL_TOOL_CAPABILITY_REPORT.md](FINAL_TOOL_CAPABILITY_REPORT.md) (2026-12-01), which incorporates the later CapCut text-only collaboration verification and final audit. Do not use the old “CapCut cloud draft blocked” row as current status; its upload/effect/export limitations still apply.
+
 Ngày 2026-12-01 | Nhánh `dev`, HEAD `371d0a8` | Scope: công cụ trong requirements/config/adapters/skills của workspace, plugin CapCut, công cụ đã được phép cân nhắc cho Music; Chess chỉ khảo sát định hướng. Không kiểm toán toàn bộ skill cá nhân hoặc các plugin ngoài phạm vi Studio. Không chạy Music Completion, không sửa tính năng sản phẩm, không cài, upload, Gemini request, mua credit hay publish.
 
 Registry đọc theo nhu cầu: [knowledge/tools/README.md](../knowledge/tools/README.md); ma trận chi tiết [workflows.md](../knowledge/tools/workflows.md). Status phân biệt **VERIFIED** theo bằng chứng cụ thể, **DOCUMENTED** theo nhà cung cấp, **BLOCKED**, **NOT VERIFIED** và **NOT INSTALLED**. Kết quả lịch sử không phải chứng minh hoạt động hôm nay.
