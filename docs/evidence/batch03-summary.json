@@ -1,0 +1,29 @@
+{
+  "batch": 3,
+  "base_commit": "64d500f",
+  "branch": "dev",
+  "status": "MVP_PREVIEW_READY_FOR_HUMAN_REVIEW",
+  "gate_c": "PENDING",
+  "preview": {
+    "source_profile": "preview",
+    "width": 540,
+    "height": 960,
+    "fps": 30,
+    "duration_seconds": 24,
+    "frames": 720,
+    "sha256": "70d21cae2259cd2f72c1d7f5cebd19ada9ef590f32ef45a95956cac8e40840a4",
+    "technical_qa": "PASS",
+    "human_visual_audio_caption_review": "PENDING"
+  },
+  "upscale_1080": "IMPLEMENTED_NOT_INTEGRATION_TESTED",
+  "native_1080": "KNOWN_BLOCKER: HyperFrames capture stalls at frame zero",
+  "capcut": "AUTHENTICATED; cloud draft workflow deferred; manual handoff",
+  "tests": {
+    "unit": "21 PASS",
+    "batch01_regression": "13 PASS",
+    "integration": "8 PASS, 1 FAIL: native Final absent"
+  },
+  "new_gemini_requests": 0,
+  "new_video_renders": 0,
+  "limits": ["No second new project video rendered", "Human QA and Gate C remain pending", "Manual analytics and usage require observed inputs"]
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "storyboard",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "start_frame": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_frames": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "visual": {
+            "type": "string"
+          },
+          "motion": {
+            "type": "string"
+          },
+          "narration": {
+            "type": "string"
+          },
+          "captions": {
+            "type": "string"
+          },
+          "sfx": {
+            "type": "string"
+          },
+          "component": {
+            "enum": [
+              "kinetic",
+              "request",
+              "resource",
+              "response",
+              "stateless",
+              "summary"
+            ]
+          },
+          "accent": {
+            "type": "string"
+          },
+          "media_asset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "start_frame",
+          "duration_frames",
+          "title",
+          "body",
+          "visual",
+          "motion",
+          "narration",
+          "captions",
+          "sfx",
+          "component",
+          "accent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "revision",
+    "fps",
+    "scenes",
+    "references"
+  ],
+  "additionalProperties": false
+}

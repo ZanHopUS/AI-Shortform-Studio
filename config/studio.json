@@ -4,6 +4,7 @@
   "projects_dir": "projects",
   "ffmpeg": ".tools/ffmpeg/bin/ffmpeg.exe",
   "ffprobe": ".tools/ffmpeg/bin/ffprobe.exe",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "render_workers": 1,
   "gemini": {
     "model": "gemini-3.5-flash-lite",

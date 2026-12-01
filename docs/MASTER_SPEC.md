@@ -1,6 +1,8 @@
 # AI Short-form Video Studio — Master Specification V4.1
 Status: P0 baseline approved for implementation planning. P1 integration evidence required before enabling dependent capabilities.
 
+C01 Music & Emotion is an approved follow-on scope (A–I, 30/11/2026); its authoritative design and milestone status are in [music/MUSIC_MASTER_SPEC.md](music/MUSIC_MASTER_SPEC.md) and [music/MUSIC_IMPLEMENTATION_ROADMAP.md](music/MUSIC_IMPLEMENTATION_ROADMAP.md). It extends the shared core while preserving the existing Knowledge workflow; approval of the design does not imply implementation or acceptance of any milestone. H9 plans one additional music-production skill in MH02, beyond the existing six; do not create it during MH01.
+
 ## 1. Product
 Personal, local-first Windows workspace driven by Codex; not a new video editor. Target TikTok and YouTube Shorts, primarily faceless, any content genre; Vietnamese default, flexible audio/style, 15–60 s default, longer when needed. Default 9:16, 1080x1920, 30 fps. Optimize attention, value and retention without promising virality. User approves creative direction, storyboard and final video; selects one of three hooks. Output MP4, editable source, captions and suggested hashtags. Manual publishing and analytics entry. No additional paid subscriptions or API billing. Preserve originals. Independent projects. Hòa Âm integration deferred.
 

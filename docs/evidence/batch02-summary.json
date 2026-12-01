@@ -1,0 +1,112 @@
+{
+  "batch": 2,
+  "updated_at": "2026-11-29T10:40:07.933979+00:00",
+  "status": "BLOCKED: native scene capture stalled; P5 and handoff incomplete",
+  "gates": {
+    "A": "actual user approved hook3",
+    "B": "actual user approved storyboard r1",
+    "C": "pending"
+  },
+  "failed_final": "projects/rest-api-vi/preview/final.mp4",
+  "reason": "Root HTML lacked explicit head/body; snapshot browser auto-repair hid export compiler style loss",
+  "next": [
+    "Restore native Chrome capture under changed conditions",
+    "Validate 720 frames, audio, captions and source checksum",
+    "Use official CapCut workflow when integrated browser and free operation are verified"
+  ],
+  "unit_tests": {
+    "passed": 16,
+    "total": 16
+  },
+  "batch01_regression": {
+    "passed": 13,
+    "total": 13,
+    "log": "artifacts/batch02/batch01-regression-final.log"
+  },
+  "draft_qa": {
+    "dimensions": true,
+    "fps": true,
+    "duration": true,
+    "frame_count": true,
+    "video_codec": true,
+    "pixel_format": true,
+    "audio_profile": true,
+    "full_decode": true,
+    "audio_non_silent": true,
+    "audio_not_clipped": true,
+    "motion_sampled": true,
+    "no_black_sampled": true,
+    "visual_content_coverage": true
+  },
+  "preview_qa": {
+    "dimensions": true,
+    "fps": true,
+    "duration": true,
+    "frame_count": true,
+    "video_codec": true,
+    "pixel_format": true,
+    "audio_profile": true,
+    "full_decode": true,
+    "audio_non_silent": true,
+    "audio_not_clipped": true,
+    "motion_sampled": true,
+    "no_black_sampled": true,
+    "visual_content_coverage": true
+  },
+  "scene_cache": {
+    "hits": 5,
+    "misses": 1,
+    "source": "artifacts/batch02/recovered-scene-cache.json"
+  },
+  "tts": {
+    "model": "gemini-2.5-flash-preview-tts",
+    "http_status": 200,
+    "input_tokens": 120,
+    "audio_tokens": 571,
+    "total_tokens": 691,
+    "user_authorized_requests": 1
+  },
+  "final": {
+    "status": "BLOCKED",
+    "reason": "Chrome screenshot capture stuck at 0/720 frames after more than 120 seconds; repeated issue",
+    "probe_1s_1080": "PASS",
+    "qa": "NOT TESTED for recovered final"
+  },
+  "handoff": {
+    "status": "BLOCKED",
+    "previous_failed_package": "REJECTED-QA"
+  },
+  "checkpoint": "cp-2311113573cc46aaac576b412c99a8cf",
+  "gate_c": "PENDING",
+  "batch_2r": {
+    "capcut_authentication": "PASS",
+    "capcut_free_draft": "BLOCKED: integrated browser unavailable and operation cost not verified",
+    "native_scene": {
+      "status": "BLOCKED",
+      "frames_completed": 0,
+      "target_frames": 120,
+      "wall_seconds": 75.125,
+      "peak_tree_rss_bytes_sampled": 1177079808,
+      "cpu_seconds_sampled": 26.46875,
+      "watchdog": "no frame progress"
+    },
+    "native_720_frame_final": "NOT PRODUCED",
+    "handoff": "BLOCKED",
+    "gate_c": "PENDING",
+    "unit": {
+      "existing_passed": 16,
+      "route_tests_passed": 2
+    },
+    "batch01_regression": {
+      "passed": 13,
+      "total": 13
+    },
+    "integration": {
+      "passed": 8,
+      "total": 9,
+      "failed": "final video absent"
+    },
+    "new_gemini_requests": 0,
+    "evidence": "artifacts/batch02/integration-batch02r.log"
+  }
+}
