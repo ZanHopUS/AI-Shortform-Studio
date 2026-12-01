@@ -1,0 +1,33 @@
+# Render, animation, and CapCut registry
+
+Updated 2026-12-01. Full capability and evidence tables: [Final Tool Capability Report](../../docs/FINAL_TOOL_CAPABILITY_REPORT.md#capcut--ba-lớp-khả-năng).
+
+## HyperFrames 0.9.106
+
+- Node 24.14.1; CLI version/help verified. HTML/CSS/JS/GSAP source and media are intended input; output preview/snapshots/video.
+- Current render **BLOCKED**: latest Chrome capture ended `Target closed` after 9.563s. Another 1s fixture timed out at 60s before capture/log. Older 6s native Full HD render passed in Batch 1 (79.68s; sampled tree RSS 1.70 GB), but it does not supersede newer failures.
+- CLI help documents `timeline`, `keyframes`, `compare`, `measure`, `audio`, `beats`, `transcribe`, `tts`, `remove-background`, preview and normalization. Individual commands/models/quality are **DOCUMENTED/NOT_TESTED**; whisper.cpp and Kokoro were absent in the prior doctor report.
+- Use native FFmpeg only for compositions that fit its capabilities; do not call this HyperFrames or an editable native CapCut draft. Do not retry the same failing launcher conditions.
+
+## HTML/CSS/JS, GSAP, Browser Use
+
+- Local HTML/CSS/JS and FFmpeg graphics passed a synthetic VI motion sample. HyperFrames skill requires seek-safe deterministic timeline animation. GSAP vendor hash evidence identifies 3.15.0 while alias metadata stated 3.14.2; reconcile only before pin-sensitive work.
+- Codex integrated Browser Use was verified on CapCut Web, including one sequential text-edit flow; it cannot operate native Desktop or imply general MCP edit capability.
+
+## FFmpeg / FFprobe
+
+- Pinned binaries: `.tools/ffmpeg/bin/ffmpeg.exe` 7.1 (Gyan essential, GPL/version3 build with libx264/libass); `.tools/ffmpeg/bin/ffprobe.exe` 2023-02-13 git. Synthetic VI 1080×1920 motion/audio decode and fixture metadata/full decode passed.
+- Always call these pinned executables by explicit path: bare `ffmpeg`/`ffprobe` resolved to a Panda3D shim and failed with WinError 623.
+- Filters `ass`, `subtitles`, `loudnorm`, `sidechaincompress`, `scdet`, `astats` are present; presence is not filter-specific QA. FFmpeg has no provider cost, but codec/font/asset license and GPL distribution obligations remain.
+
+## CapCut 0.3.3
+
+- 30 tool schemas and all 9 skills are inventoried in [final report](../../docs/FINAL_TOOL_CAPABILITY_REPORT.md#capcut--ba-lớp-khả-năng); full declarations in [schema snapshot](../../docs/evidence/capcut-mcp-schemas-2026-12-01.md).
+- **VERIFIED limited:** profile read; text-only draft create/read/push/open; one serial human Web edit + MCP snapshot reconcile + separate text add without losing either text. Simultaneous conflicts, native timeline layers, Desktop and export file are not verified.
+- **UNKNOWN:** MCP uploader for `synthetic-capability-20261201.mp4` (2s, 360×640, H.264/AAC, 25,326 bytes, SHA256 in evidence). Do not retry this exact media until its upload state is resolved. The user separately confirmed that downloading the test export succeeded; this does not verify MCP upload or the downloaded file's profile, watermark, codec or checksum.
+- Search tools returned catalog/template discovery only. Builder skill documents atomic video/audio/text/template/effect/filter/transition/caption operations, but provider round-trip is untested. No Auto Lyrics generation via Web MCP; Help documents mobile-only generation.
+- Stop at any credits, purchase or Pro barrier. Search metadata does not prove cost or rights. No Music projects modified.
+
+## Interchange rule
+
+Studio Unified Timeline remains source of truth. CapCut gets user-imported MP4/WAV/SRT/source bundle. A flattened MP4 does not preserve HTML/GSAP layers. CapCut snapshot operations are serial only: fetch current version, reconcile, push once; on stale/conflict re-fetch and never overwrite blindly.

@@ -10,14 +10,15 @@ import hashlib
 PROFILES={'9:16':(1080,1920),'16:9':(1920,1080),'1:1':(1080,1080),'4:5':(1080,1350)}
 
 
-def initialize(name, *, mode='M02', profile='9:16', duration_us=20_000_000, base=None):
-    if profile not in PROFILES or mode not in ('M01','M02','M03','M04','M05') or duration_us<=0:
+def initialize(name, *, mode='M02', workflow_mode='Balanced', profile='9:16', fps=30, duration_us=20_000_000, base=None):
+    if profile not in PROFILES or mode not in ('M01','M02','M03','M04','M05') or workflow_mode not in ('Quick','Balanced','Creative Pro') or fps not in (30,60) or duration_us<=0:
         raise ValueError('Invalid music configuration')
     p=Project.create(name,base)
     state=p.data();state['workflow']='music';state['profile']['width'],state['profile']['height']=PROFILES[profile]
+    state['profile']['fps']={'num':fps,'den':1}
     state['timeline_authority']={'engine':'ffmpeg','composition':'production/timeline.json'}
     manifest=read_json(p.root/'production/manifest.json');manifest['profile']=state['profile']
-    music={'schema_version':'1.0','project_id':name,'revision':1,'mode':mode,'profile':profile,'rights':[]}
+    music={'schema_version':'1.0','project_id':name,'revision':1,'mode':mode,'workflow_mode':workflow_mode,'profile':profile,'rights':[]}
     value={'schema_version':'2.0','project_id':name,'revision':1,'workflow':'music','timebase':'microseconds',
            'fps':state['profile']['fps'],'duration_us':duration_us,'tracks':[]}
     validate('music',music);timeline(value,p.root)

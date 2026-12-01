@@ -1,7 +1,40 @@
-# Music MVP — sử dụng local
+# Music workflow — sử dụng local
 
-Chạy các lệnh từ thư mục dự án bằng Python của workspace. Xem `python -m tools.workflows.music --help` và help của từng lệnh để biết tham số thực tế. Khởi tạo project Music, khai báo nguồn và quyền theo nền tảng, chuẩn bị brief để người dùng duyệt Gate A; tạo timeline, lyrics và storyboard rồi xin Gate B. Kiểm tra lyric tự động bằng tai; timing từng từ phải có căn chỉnh được xác minh trước khi bật karaoke.
+Chạy lệnh tại repository root trong Python environment đã cấu hình. Timeline của Studio là nguồn timing duy nhất; asset gốc không bị ghi đè. Khai báo quyền riêng cho từng nguồn và nền tảng. Gate A/B/C là phê duyệt thật; CLI không tự duyệt. Xem [MUSIC_COMPLETION_REPORT.md](MUSIC_COMPLETION_REPORT.md) để biết trạng thái và giới hạn.
 
-Sau Gate B, render tuần tự bằng route FFmpeg phù hợp, chạy QA và tạo package MP4/WAV/SRT/ASS/source; báo rõ profile nguồn và output. Chỉ ghi Gate C sau khi người dùng xem, nghe và duyệt đúng bản. Thay đổi nội dung hoặc file bàn giao cần kiểm tra và phê duyệt lại theo phạm vi ảnh hưởng. Không tự upload hoặc publish.
+## Tạo project và xem các lựa chọn
 
-Các bản ví dụ và source nằm trong thư mục output của `projects/music-pt01` và `projects/music-pt02`; chúng chứa media được cấp quyền cá nhân, không đưa vào Git. PT01 là 720×1280 gốc, PT02 là 1080×1920. Timing mẫu theo dòng, không phải karaoke từng từ. Xem [báo cáo](MUSIC_MVP_REPORT.md) để biết giới hạn và kết quả kiểm thử.
+```powershell
+python -m tools.workflows.music init my-song --mode M03 --workflow-mode Balanced --profile 9:16 --fps 30 --seconds 24
+python -m tools.workflows.music catalog my-song
+python -m tools.workflows.music plan my-song
+python -m tools.workflows.music propose my-song
+```
+
+`init` tạo project dưới `projects/`. `catalog` báo rõ mức hỗ trợ style, typography, animation, transition và VFX hiện tại; `propose` tạo ba phương án chứ không chọn hoặc duyệt thay người dùng. Chuẩn bị brief/asset rights rồi xin Gate A. Timeline, media, lời và quyền phải đúng schema/contracts hiện có; sau đó tạo storyboard (`storyboard`) và xin Gate B.
+
+## Nhập lời và timing
+
+```powershell
+python -m tools.workflows.music lyrics-import my-song --source input/lyrics.srt --format srt --language vi --permission "user supplied for personal TikTok use" --destinations tiktok
+```
+
+Nguồn phải nằm trong project và không bị sửa. Hỗ trợ SRT, LRC và ASS cơ bản; quyền sử dụng lời phải nêu rõ. Timing nhập theo dòng, không suy ra karaoke. Chỉ timing từng từ được người kiểm tra xác nhận và khớp toàn bộ chữ mới bật karaoke; ASR tự động là bản nháp.
+
+## Render và bàn giao
+
+Sau Gate B, chạy `manifest`, rồi:
+
+```powershell
+python -m tools.workflows.music render my-song --destination tiktok
+python -m tools.workflows.music qa my-song --source preview/music-r1.mp4
+python -m tools.workflows.music package my-song --source preview/music-r1.mp4
+```
+
+Renderer FFmpeg dùng một worker, cache theo hash dependencies và từ chối cảnh có lỗ hổng thời lượng hoặc sai kích thước native; không upscale ngầm. Timeline hỗ trợ FPS 30/60, nhiều cảnh, stem nhạc/voice/SFX, caption dòng, filter/typography/motion đã đăng ký. Tính năng chưa triển khai bị từ chối hoặc giữ trạng thái PARTIAL/NOT_TESTED trong catalog. Package gồm MP4/WAV/SRT/ASS và source archive của Studio; không phải dự án CapCut có layer chỉnh sửa.
+
+Technical QA kiểm tra profile, frame count, decode, audio, checksum, rights và Gate A/B. Nó không thay nghe/xem thủ công, MQS có rating bằng chứng, hoặc Gate C trên đúng file. Không render lại output có cache hợp lệ. Manual analytics/review/usage được ghi local; usage phải theo `schemas/usage.schema.json`, không ghi secret/API key.
+
+## Dự án đã duyệt và giới hạn
+
+PT01 revision 5 và PT02 revision 3 giữ nguyên. Xem [báo cáo MVP](MUSIC_MVP_REPORT.md) để lấy checksum/handoff. Render HyperFrames native hiện BLOCKED; CapCut upload media MCP UNKNOWN; alignment lời hát theo từ chưa có ground truth; những feature nâng cao MH07 còn BLOCKED/PARTIAL. Dự án mới cần input có quyền, Gate A/B và Gate C riêng.

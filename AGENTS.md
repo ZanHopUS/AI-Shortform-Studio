@@ -1,5 +1,6 @@
 # Studio operating rules
 - Read docs/MASTER_SPEC.md only for new design decisions; normally load project.json, relevant manifest/scene and one relevant skill. Read docs/ROADMAP.md for current implementation phase and docs/START_CODEX.md for P1 instructions. Do not scan all media or history.
+- Before choosing or invoking an integration, consult the task-relevant page in `knowledge/tools/README.md` and the Tool Capability Registry; treat statuses as scoped evidence, not universal guarantees. Read linked capability evidence only for tools used in the current task, and update it when new verification is required.
 - Follow approved scope and three approval gates. Never overwrite originals, publish, enable billing, upload private media, install new tools, delete cache or modify shared skills without appropriate permission.
 - Use deterministic scripts for technical work; Gemini for authorized multimodal analysis; HyperFrames for motion; CapCut optional. Verify installed capabilities before use. Do not invent integrations or outputs.
 - Keep output concise, detailed logs on disk. Aim for 5–12k tokens of deliberately loaded project context per substantial task; not a hard limit. Use smallest suitable available model and avoid duplicate analysis.

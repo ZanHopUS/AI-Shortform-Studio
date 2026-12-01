@@ -38,6 +38,9 @@
         "4:5"
       ]
     },
+    "workflow_mode": {
+      "enum": ["Quick", "Balanced", "Creative Pro"]
+    },
     "rights": {
       "type": "array",
       "items": {

@@ -1,7 +1,10 @@
 """Parse user-authorized captions; absent timings never become invented karaoke."""
 import re
 import copy
+from tools.common import digest,relative
+from tools.validators.narration import tokens
 from tools.validators.contracts import validate
+from tools.workflows.music.effects import validate_selection
 
 
 def check(document):
@@ -44,7 +47,73 @@ def from_srt(text,project_id,revision=1,language='vi'):
 
 
 def karaoke_available(document):
-    return bool(document['segments']) and all(s['words'] and s['timing_source']=='manual' for s in check(document)['segments'])
+    evidence=document.get('alignment_evidence',{})
+    if evidence.get('method') not in ('human-verified','forced-alignment-human-verified') or not evidence.get('verified_by','').strip():return False
+    for segment in check(document)['segments']:
+        if not segment['words'] or segment['timing_source']!='manual':return False
+        if tokens(' '.join(w['text'] for w in segment['words']))!=tokens(segment['text']):return False
+    return bool(document['segments'])
+
+
+def apply_manual_alignment(document, word_map, *, verified_by, audio_path=None, project_root=None):
+    """Attach word boundaries only from a named human verification, never from ASR confidence."""
+    result=copy.deepcopy(check(document))
+    if not isinstance(verified_by,str) or not verified_by.strip():raise ValueError('Named human verification is required')
+    if set(word_map)!={s['id'] for s in result['segments']}:raise ValueError('Word map must cover every lyric line exactly')
+    for segment in result['segments']:
+        words=word_map[segment['id']]
+        if not isinstance(words,list) or not words:raise ValueError('Each lyric line needs word boundaries')
+        if tokens(' '.join(w.get('text','') for w in words))!=tokens(segment['text']):
+            raise ValueError('Timed words must match the corrected lyric text exactly')
+        segment['words']=words;segment['timing_source']='manual'
+    evidence={'method':'human-verified','verified_by':verified_by.strip()}
+    if audio_path is not None:
+        if project_root is None:raise ValueError('Project root required to bind alignment to audio')
+        evidence['audio_sha256']=digest(relative(project_root,audio_path))
+    result['alignment_evidence']=evidence
+    return check(result)
+
+
+def import_transcript(project, source, *, format, language, permission, destinations, typography='T01'):
+    """Import corrected user-owned SRT/LRC/ASS, revise approvals, and sync lyric track."""
+    from tools.common import atomic_json,digest,read_json,relative
+    from tools.validators.timeline import timeline
+    from tools.workflows.music.core import sync_manifest
+    if project.data().get('workflow')!='music':raise ValueError('Music project required')
+    if format not in ('srt','lrc','ass'):raise ValueError('Supported transcript formats: srt, lrc, ass')
+    if not isinstance(permission,str) or not permission.strip() or not destinations or any(not isinstance(x,str) or not x.strip() for x in destinations):
+        raise ValueError('Lyrics permission and destination scopes are required')
+    validate_selection(typography=typography)
+    source_path=relative(project.root,source);raw=source_path.read_text(encoding='utf-8-sig')
+    next_revision=project.data()['current_revision']+1
+    if format=='srt':document=from_srt(raw,project.data()['id'],next_revision,language)
+    elif format=='ass':document=from_ass(raw,project.data()['id'],next_revision,language)
+    else:
+        value=timeline(read_json(project.root/'production/timeline.json'),project.root)
+        document=from_lrc(raw,project.data()['id'],value['duration_us'],next_revision,language)
+    document['source']=source_path.relative_to(project.root).as_posix()
+    document['source_sha256']=digest(source_path)
+    document['rights']={'permission':permission.strip(),'destinations':sorted(set(destinations))}
+    # Current renderer consumes one primary lyric text track and an optional translation track.
+    old_timeline=read_json(project.root/'production/timeline.json')
+    unsupported=[t['id'] for t in old_timeline['tracks'] if t['kind']=='text' and t['id'] not in ('lyrics','translation')]
+    if unsupported:raise ValueError('Preserve separate text tracks before importing lyrics: '+', '.join(unsupported))
+    project.revise(impact='content',reason='import corrected '+format+' transcript')
+    current=project.data()['current_revision'];document['revision']=current
+    value=read_json(project.root/'production/timeline.json');value['revision']=current
+    value['tracks']=[t for t in value['tracks'] if not (t['kind']=='text' and t['id']=='lyrics')]
+    if document['segments']:
+        value['tracks'].append({'id':'lyrics','kind':'text','elements':[{
+            'id':line['id'],'start_us':line['start_us'],'end_us':line['end_us'],'source_start_us':0,
+            'speed_num':1,'speed_den':1,'dependencies':[],
+            'params':{'text':line['text'],'typography':typography,'timing_source':line['timing_source']}}
+            for line in document['segments']]})
+    validate('lyrics',document);timeline(value,project.root)
+    atomic_json(project.root/'music/lyrics.json',document);atomic_json(project.root/'production/timeline.json',value)
+    if any(t['kind']=='video' and t['elements'] for t in value['tracks']):sync_manifest(project)
+    project.checkpoint('lyrics-import-'+format)
+    return {'revision':current,'source_sha256':document['source_sha256'],'segments':len(document['segments']),
+            'karaoke_available':karaoke_available(document),'path':'music/lyrics.json'}
 
 
 def require_rights(document,destination):

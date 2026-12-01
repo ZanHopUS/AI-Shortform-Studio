@@ -28,6 +28,36 @@ def mqs(mode, ratings):
             'status':'rated','weights':weights,'ratings':ratings}
 
 
+def narration_timeline_coverage(timeline, lyrics, *, tolerance_us=150_000):
+    """Check caption intervals are covered by a voice-role timeline clip.
+
+    This is structural timeline coverage only; it does not claim ASR or prove
+    every spoken word is audible.
+    """
+    voices=[(e['start_us'],e['end_us']) for track in timeline['tracks']
+        if track['kind']=='audio' for e in track['elements']
+        if e.get('params',{}).get('role')=='voice']
+    if not voices:return {'status':'not_applicable','covered_lines':0,'line_count':len(lyrics.get('segments',[]))}
+    lines=lyrics.get('segments',[])
+    results=[]
+    for line in lines:
+        intervals=sorted((max(line['start_us'],start),min(line['end_us'],end)) for start,end in voices
+                         if start<line['end_us'] and end>line['start_us'])
+        covered=0;left=right=None
+        for start,end in intervals:
+            if right is None:left,right=start,end
+            elif start<=right:right=max(right,end)
+            else:covered+=right-left;left,right=start,end
+        if right is not None:covered+=right-left
+        duration=line['end_us']-line['start_us']
+        results.append({'line_id':line['id'],'covered_us':covered,'duration_us':duration,
+                        'covered':covered+tolerance_us>=duration})
+    count=sum(item['covered'] for item in results)
+    return {'status':'pass' if lines and count==len(lines) else 'fail',
+            'covered_lines':count,'line_count':len(lines),'lines':results,
+            'method':'voice-track interval union vs caption intervals; no acoustic/ASR verification'}
+
+
 def technical_qa(project, output):
     project.require_approval('B');path=relative(project.root,output);receipt=read_json(path.with_suffix('.render.json'))
     state=project.data();timeline=read_json(project.root/'production/timeline.json');info=media.metadata(path)
@@ -55,7 +85,11 @@ def technical_qa(project, output):
     require_lyric_rights(read_json(project.root/'music/lyrics.json'),receipt['destination'])
     translation=project.root/'music/translation.json'
     if translation.exists():require_lyric_rights(read_json(translation),receipt['destination'])
+    narration=narration_timeline_coverage(timeline,read_json(project.root/'music/lyrics.json'))
+    narration_ok=narration['status'] in ('pass','not_applicable')
+    checks['narration_timeline_coverage']=narration_ok
     result={'passed':all(checks.values()),'checks':checks,'peak_sample':peak,'loudness':loud,'created_at':utc(),
+            'narration_coverage':narration,
             'qa01_qa10':{'technical':'PASS' if all(checks.values()) else 'FAIL','audio':'PARTIAL: listening required',
                          'lyrics':'PARTIAL: human timing review required','typography':'NOT_REVIEWED','visual':'NOT_REVIEWED',
                          'motion':'NOT_REVIEWED','emotion':'NOT_REVIEWED','creative':'NOT_REVIEWED',

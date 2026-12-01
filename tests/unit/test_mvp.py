@@ -16,11 +16,12 @@ class MvpTests(ProjectFixture):
         self.assertNotIn('ĐẶT MÓN',html)
 
     def test_manual_usage_needs_fields_and_disallows_secrets(self):
-        value={'task':'review','model':None,'started_at':None,'ended_at':None,
-               'usage':None,'limits':None,'caveats':'not measured'}
+        value={'schema_version':'1.0','task':'review','model':None,
+               'started_at':'2026-12-01T00:00:00Z','ended_at':'2026-12-01T00:00:01Z',
+               'observed_usage':None,'before_percent':None,'after_percent':None,'caveats':['not measured']}
         path=record(self.p,'usage',value)
         self.assertTrue(path.exists())
-        with self.assertRaises(ValueError):record(self.p,'usage',{**value,'caveats':'api_key'})
+        with self.assertRaises(ValueError):record(self.p,'usage',{**value,'caveats':['api_key']})
 
     def test_c_approval_blocks_missing_and_modified_video(self):
         for state in ['ANALYZING','CREATIVE_REVIEW']:self.p.transition(state)

@@ -31,7 +31,7 @@ MH01 đã ACCEPTED WITH BLOCKERS. Thực hiện MH02 → MH03 → MH04 → MH05 
 - Những gì chưa hoàn thành, rủi ro, quyết định cần người dùng duyệt.
 - Checkpoint, đề xuất batch tiếp theo; không tự đánh dấu nghiệm thu.
 
-Người dùng đã chấp thuận A–I, nghiệm thu MH01 với blocker, và cho phép thực thi liên tục MH02–MH06; không yêu cầu lại các quyết định này.
+Người dùng đã chấp thuận A–I, nghiệm thu MH01 với blocker, và sau đó cho phép thực thi liên tục MH02–MH08; không yêu cầu lại các quyết định này. Prompt lịch sử này được thay thế cho đợt triển khai hiện tại bởi `MUSIC_COMPLETION_IMPLEMENTATION_PROMPT.md`.
 # Current execution status
 
-MH02–MH06 were authorized as a continuous batch. Current outcome is partial, with PT01/PT02 Gate C approved and outstanding gaps documented in [MUSIC_MVP_REPORT.md](MUSIC_MVP_REPORT.md). This prompt does not authorize MH07–MH08, publication, commit or push.
+MH02–MH08 are authorized continuously by the current request. The outcome of the current implementation attempt is in [MUSIC_COMPLETION_REPORT.md](MUSIC_COMPLETION_REPORT.md). PT01/PT02 Gate C remain approved; PT03–PT05 still need project-specific Gates A/B and authorized inputs. This prompt does not authorize publication, commit or push.

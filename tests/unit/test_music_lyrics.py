@@ -1,5 +1,5 @@
 import unittest
-from tools.workflows.music.lyrics import check,from_srt,from_lrc,from_ass,to_lrc,untimed_text,karaoke_available,to_srt,offset,split,merge,require_rights
+from tools.workflows.music.lyrics import check,from_srt,from_lrc,from_ass,to_lrc,untimed_text,karaoke_available,to_srt,offset,split,merge,require_rights,apply_manual_alignment
 from tools.workflows.music.render import ass_caption
 
 
@@ -30,9 +30,17 @@ class MusicLyricsTests(unittest.TestCase):
         doc=from_srt('1\n00:00:01,000 --> 00:00:03,000\nXin chào\n','fixture')
         with self.assertRaises(ValueError):ass_caption(doc,1080,1920,'T03')
         line=doc['segments'][0];line['timing_source']='manual';line['words']=[{'text':'Xin','start_us':1_000_000,'end_us':1_500_000},{'text':'chào','start_us':1_500_000,'end_us':2_000_000}]
+        self.assertFalse(karaoke_available(doc))
+        doc=apply_manual_alignment(doc,{'line-1':line['words']},verified_by='human reviewer')
+        self.assertTrue(karaoke_available(doc))
         self.assertIn(r'\kf50',ass_caption(doc,1080,1920,'T03'))
-        line['words'][1]['text']='khác'
+        doc['segments'][0]['words'][1]['text']='khác'
         with self.assertRaises(ValueError):ass_caption(doc,1080,1920,'T03')
+
+    def test_alignment_requires_exact_words_and_named_human_verification(self):
+        doc=from_srt('1\n00:00:01,000 --> 00:00:03,000\nXin chào\n','fixture')
+        with self.assertRaises(ValueError):apply_manual_alignment(doc,{'line-1':[{'text':'Xin','start_us':1_000_000,'end_us':1_200_000}]},verified_by='')
+        with self.assertRaises(ValueError):apply_manual_alignment(doc,{'line-1':[{'text':'Xin','start_us':1_000_000,'end_us':1_200_000}]},verified_by='reviewer')
 
     def test_edit_without_inventing_timestamps(self):
         doc=from_srt('1\n00:00:01,000 --> 00:00:03,000\nXin chào\n','fixture')
