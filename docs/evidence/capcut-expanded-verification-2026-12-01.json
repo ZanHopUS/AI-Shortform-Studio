@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-01",
+  "scope": "CapCut Capability Verification extension; no Music project changes",
+  "plugin_version": "0.3.3",
+  "mcp_tool_schema_count": 30,
+  "official_skill_count": 9,
+  "profile": {
+    "status": "verified",
+    "nickname": "Hợp Trịnh Văn775",
+    "account_id_stored": false
+  },
+  "collaboration": {
+    "status": "verified_limited_text_only",
+    "sequence": [
+      "Web user text edit",
+      "MCP stale detection and snapshot read",
+      "Codex adds separate text layer to the fresh snapshot",
+      "MCP push preserves both edits"
+    ],
+    "latest_snapshot": {
+      "canvas": "360x640",
+      "duration_ms": 2000,
+      "text_segments": 2,
+      "patch_segments": 2,
+      "video_segments": 0,
+      "audio_segments": 0
+    },
+    "simultaneous_conflict": "not_verified",
+    "desktop_client": "not_verified"
+  },
+  "synthetic_media": {
+    "path": "artifacts/capcut-collaboration-probe/synthetic-capability-20261201.mp4",
+    "duration_seconds": 2.0,
+    "video": "H.264 360x640 30/1 fps",
+    "audio": "AAC 48000 Hz",
+    "size_bytes": 25326,
+    "sha256": "B1A2B715169F53F520B215C5E077CF53B99DB78530A64818E9BC5852BCACB5D0",
+    "local_decode": "ffprobe metadata read succeeded; FFmpeg full decode to null output exited 0",
+    "upload": "unknown",
+    "upload_reason": "Official uploader received in-memory credential handoff but yielded no output for about 80 seconds; interrupted; private result file was not found. Do not retry this file without resolving the upload state."
+  },
+  "material_search": {
+    "status": "verified_discovery_only",
+    "counts": {
+      "music": 3,
+      "sound_effect": 3,
+      "font": 3,
+      "text_effect": 3,
+      "text_template": 3,
+      "video_effect": 0,
+      "face_effect": 3,
+      "transition": 3,
+      "filter": 3
+    },
+    "applied": false,
+    "price_and_license": "not_returned"
+  },
+  "template_search": {
+    "status": "verified_discovery_only",
+    "search_terminal_status": "succeeded",
+    "results": 3,
+    "preview_metadata": "returned",
+    "applied": false,
+    "license_or_free_status": "not_verified"
+  },
+  "export": {
+    "web_ui": "shows export complete and download available",
+    "user_reported_download": true,
+    "local_file_inspection": "not_available",
+    "resolution_fps_watermark_full_decode_checksum": "not_verified"
+  },
+  "cost_control": {
+    "generation_submitted": false,
+    "ai_lab_submitted": false,
+    "caption_job_submitted": false,
+    "material_applied": false,
+    "publish": false,
+    "paid_action_evidence": "none"
+  },
+  "official_policy_sources": {
+    "credits": "https://www.capcut.com/help/credits-in-capcut",
+    "pro_export": "https://www.capcut.com/help/join-capcut-pro-for-exporting",
+    "export_resolution": "https://www.capcut.com/help/export-videos-in-capcut",
+    "commercial_materials": "https://www.capcut.com/trust/legal"
+  }
+}
