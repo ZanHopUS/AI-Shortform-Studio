@@ -1,5 +1,38 @@
 # Music Completion — implementation checkpoint
 
+## Current acceptance result · 2026-12-01
+
+**PARTIAL:** PT01–PT04 and Song-first retain the approvals recorded for their respective outputs. PT05's earlier CapCut draft received Gate B. The user subsequently authorized replacing paid effects; the Pro glow had in fact been applied to all five cues, and was switched off for all five. This corrects the earlier claim that glow was present only on the last cue. The last cue's 0.5 s entrance animation had been selected. No new Gate C has been recorded. All earlier statements below about PT05's export, Gate B and CapCut Browser availability are historical and superseded by this section.
+
+The draft reopened in a second integrated-browser tab with video, audio and five captions visible. After removing Pro glow, CapCut accepted 1080p/30 fps export without an upgrade and reported completion. The downloaded MP4 is locally retained as `projects/music-pt05-beauty-beat/creative/PT05-capcut-free.mp4`; SHA-256 `3d03970f3414e4a50997e5c78bbadbea3605238cd62d4ebb2dfcd0fdf150aef`. FFprobe measured H.264 1080×1352, 30 fps, 714 frames, video duration 23.8 s; AAC stereo 44.1 kHz, container duration 23.867188 s. Video starts at 0.066 s and audio at 0; listening review of sync is needed. Full FFmpeg decode returned exit 0. Mean sample volume was −16.4 dB and maximum −5.3 dB; true peak/loudness have not been measured. The 1080×1350 target **fails** by two pixels; no cropping or scaling has been performed. One frame at 10 s showed no watermark; the entire video has not been checked for one.
+
+| PT05 check | Status and evidence |
+|---|---|
+| QA01 Technical | **FAIL** requested height; 30 fps/714 frames and full decode pass. |
+| QA02 Audio | **PARTIAL** AAC present, non-silent; start offset measured, listening and true peak pending. |
+| QA03 Lyrics | **PARTIAL** five SRT line cues; exact singing timing not independently checked. |
+| QA04 Typography | **PARTIAL** sampled white serif frame readable; all captions and safe areas require review. |
+| QA05 Visual | **PARTIAL** sampled frame inspected; full video and watermark not verified. |
+| QA06 Motion | **PARTIAL** existing visual base and 0.5 s final caption entrance; result needs viewing. |
+| QA07 Emotion | **NOT REVIEWED** for this export. |
+| QA08 Creative | **NOT REVIEWED** for this export. |
+| QA09 Platform | **PARTIAL** 4:5 intent; exact profile mismatch and platform safe-area review remain. |
+| QA10 Rights | **PARTIAL** private review scope; public audio, lyrics and destination rights not established. |
+
+MQS remains **unscored**: no category scores have been provided or substantiated for this exact export. No 80-point threshold is claimed. Gate C is pending user review of the actual output and the unresolved profile mismatch.
+
+| Approved scope | Current evidenced coverage and limits |
+|---|---|
+| A Product | Five prototype workflows and supplied-media route exist; acceptance of PT05 final remains pending. |
+| B Style | Storyboards, editable typography and selected styles demonstrated; full style and adaptive placement coverage not demonstrated. |
+| C Audio | Local audio analysis/cache and excerpt selection demonstrated; singing ground truth, CapCut catalog rights and some advanced processing remain partial. |
+| D Lyrics | Imported SRT and editable line captions demonstrated; word-level singing alignment accuracy not established. |
+| E Editing | Local/CapCut effects and revisions demonstrated; advanced techniques and native HyperFrames capture remain capability-limited. |
+| F Workflow | A/B/C, checkpoints and local handoff exist; CapCut layers and Studio timeline are not a bidirectional interchange. |
+| G QA | Technical checks and human review supported; PT05 QA and MQS remain incomplete above. |
+| H Architecture | Shared local core and tools reused; existing native HyperFrames/REST Final regression blocker remains. |
+| I Knowledge | Existing Knowledge workflow preserved; promotion of new knowledge remains subject to approval. |
+
 **Update 2026-12-01:** The user approved the PT05 CapCut review draft. Gate B is recorded for the cloud draft; an immutable snapshot checksum has not been verified. Gate C remains pending review of an exported output. Earlier references below to Gate B pending describe the prior state.
 
 ## Continuation from b50dfa5 · 2026-12-01

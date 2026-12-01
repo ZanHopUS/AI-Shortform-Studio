@@ -22,6 +22,8 @@ Updated 2026-12-01. Full capability and evidence tables: [Final Tool Capability 
 
 ## CapCut 0.3.3
 
+- **VERIFIED through Web UI:** PT05 MP4 and WAV upload, SRT import into five editable caption clips, independent video/audio tracks, white typography and text animation. Reopening the draft in another browser tab restored the timeline and preview. These observations do not verify MCP upload, lossless layer interchange or concurrent conflict handling.
+- **VERIFIED with limits:** Pro glow was active on all five PT05 captions; after user-authorized removal, free Web export and download succeeded. Selecting 1080p/30 fps produced 1080×1352 (not the requested 1080×1350), H.264/AAC, 714 frames; full decode passed. A single sampled frame showed no watermark; watermark over the complete video remains unverified. MCP upload remains UNKNOWN.
 - 30 tool schemas and all 9 skills are inventoried in [final report](../../docs/FINAL_TOOL_CAPABILITY_REPORT.md#capcut--ba-lớp-khả-năng); full declarations in [schema snapshot](../../docs/evidence/capcut-mcp-schemas-2026-12-01.md).
 - **VERIFIED limited:** profile read; text-only draft create/read/push/open; one serial human Web edit + MCP snapshot reconcile + separate text add without losing either text. Simultaneous conflicts, native timeline layers, Desktop and export file are not verified.
 - **UNKNOWN:** MCP uploader for `synthetic-capability-20261201.mp4` (2s, 360×640, H.264/AAC, 25,326 bytes, SHA256 in evidence). Do not retry this exact media until its upload state is resolved. The user separately confirmed that downloading the test export succeeded; this does not verify MCP upload or the downloaded file's profile, watermark, codec or checksum.

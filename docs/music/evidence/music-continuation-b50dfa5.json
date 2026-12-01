@@ -70,8 +70,8 @@
       "state": "STORYBOARD_REVIEW",
       "gate_a": "existing_gate_a_carried_forward_same_story_scope",
       "gate_a_scope_sha256": "9a0934afeeb1c11eadbe3ef8bd63f263c2736327d2d270050bc7b3970e7dc2c3",
-      "gate_b": "user_approved_capcut_draft_2026-12-01; approval recorded for cloud draft, no immutable snapshot checksum verified",
-      "gate_c": "not_started_no_r8_render",
+      "gate_b": "approved prior CapCut draft; subsequent removal of Pro glow authorized by user; revised result requires user review",
+      "gate_c": "pending",
       "storyboard": "projects/music-pt05-beauty-beat/creative/storyboard-r8.html",
       "storyboard_sha256": "ddcba6e582aeb240da4fc5a1461d8fcb41f5b45b15650d58618961126b688fc9",
       "creative_revision": "Uniform white lyric lines (#F7F3FF), Georgia italic T05 typography, dark outline retained; one soft blur/glow pulse 400 ms on final cue at excerpt 18.976s, 183ms after cue start, at cached beat after strongest cached 2s RMS window.",
@@ -87,10 +87,10 @@
         "cached_beat_source_seconds": 98.29
       },
       "rights": "private CapCut draft prepared at user direction; public reuse and publishing rights are not verified",
-      "render": "no local r8 export; CapCut editable draft prepared for review; Gate C not started",
+      "render": "CapCut free export completed; exact requested dimensions not met",
       "browser_capability": {
         "status": "VERIFIED_PARTIAL",
-        "evidence": "Used official integrated Browser UI in CapCut Web under the same account previously verified in MCP. Created a separate cloud draft, uploaded a 23.8s 1080x1350/30fps visual-only base, converted WAV excerpt and supplied SRT. Timeline has a video layer, audio layer and five editable lyric cues aligned across 0–23.8s. All cues set to white #ffffff, Oranienbaum-Rg italic size 12; final cue alone has white glow (intensity 20, size 14) and entrance animation 'Hiện dần' 0.5s. Project remains unexported; Gate B/C approvals remain pending.",
+        "evidence": "Web UI imported MP4, WAV and SRT; five editable caption clips restored on reopening. Glow Pro was present on all five captions, contrary to earlier evidence; user authorized removal. All glow switched off; no diamond markers remained; final cue entrance animation previously selected. Export succeeded with 1080p 30fps settings without upgrade.",
         "session_created": true,
         "upload_performed": true,
         "uploaded_assets": [
@@ -101,11 +101,30 @@
           "output/mvp-music-b4043e56e94a/captions.srt (5 line-level cues, 0–23.8s)"
         ],
         "m4a_upload": "failed with visible CapCut 'Không thể chuyển mã'; not retried; WAV transcode workaround succeeded",
-        "save_status": "UNKNOWN: project ID and editor URL are live, but no explicit saved/synced state was exposed; kept editor open and did not reload so unsaved edits are not discarded",
-        "draft_exported": false,
-        "gate_b": "approved_by_user_for_capcut_draft; snapshot_checksum_not_verified",
+        "save_status": "Draft reopened in new integrated browser tab; video/audio tracks and five captions restored before free effect revision",
+        "draft_exported": true,
+        "gate_b": "prior draft approved; free-effect modification authorized, final review pending",
         "gate_c": "pending",
-        "fallback": "User can open the private CapCut project to inspect and adjust editable lyrics/audio. The visual base is flattened; original uploaded footage remains available in the project media bin."
+        "fallback": "User can open the private CapCut project to inspect and adjust editable lyrics/audio. The visual base is flattened; original uploaded footage remains available in the project media bin.",
+        "export": {
+          "settings": "1080p, 30fps, MP4",
+          "actual_width": 1080,
+          "actual_height": 1352,
+          "fps": "30/1",
+          "video_duration_s": 23.8,
+          "container_duration_s": 23.867188,
+          "frames": 714,
+          "audio": "AAC 44100 Hz stereo",
+          "video_start_s": 0.066,
+          "audio_start_s": 0.0,
+          "sha256": "3d03970f3414e4a50997e5c78bbadbea3605238cd62d4ebb2dfcd0fdf150aef",
+          "full_decode": "PASS exit 0",
+          "mean_volume_db": -16.4,
+          "max_sample_db": -5.3,
+          "watermark": "no watermark visible in one frame at 10s; full duration not verified",
+          "file": "projects/music-pt05-beauty-beat/creative/PT05-capcut-free.mp4",
+          "requested_profile": "FAIL height 1352 versus requested 1350"
+        }
       },
       "prior_r7_output": {
         "output": "projects/music-pt05-beauty-beat/output/mvp-music-b4043e56e94a/video.mp4",
