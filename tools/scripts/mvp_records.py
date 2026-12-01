@@ -1,7 +1,6 @@
 """Local, explicit manual review, metrics and usage records."""
 import argparse
 import json
-import re
 from tools.common import atomic_json, read_json, utc
 from tools.scripts.workspace import Project
 from tools.validators.contracts import validate
@@ -23,13 +22,10 @@ def record(project, kind, value):
         return path
     if kind != 'usage':
         raise ValueError('Unknown record type')
-    required = {'task','model','started_at','ended_at','usage','limits','caveats'}
-    if set(value) != required or not isinstance(value['task'], str) or not value['task'].strip():
-        raise ValueError('Usage requires task, model, started_at, ended_at, usage, limits, caveats')
-    if any(not isinstance(value[k], (str,type(None))) for k in ('model','started_at','ended_at','caveats')):
-        raise ValueError('Usage metadata must be strings or null')
-    if any(not isinstance(value[k], (dict,type(None))) for k in ('usage','limits')):
-        raise ValueError('Usage/limits must be objects or null')
+    import re
+    if set(value) != {'schema_version','task','model','started_at','ended_at','observed_usage','before_percent','after_percent','caveats'}:
+        raise ValueError('Usage fields must match schemas/usage.schema.json')
+    value = validate('usage', value)
     serialized = json.dumps(value,ensure_ascii=False)
     if re.search(r'AIza[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|api[_ -]?key|password|secret', serialized,re.I):
         raise ValueError('Credentials are not allowed in usage records')

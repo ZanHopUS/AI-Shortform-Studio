@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "recorded_at": "2026-12-01T12:35:57Z",
+  "branch": "dev",
+  "start_head": "e99ee3f",
+  "scope": "Music Completion A-I / MH02-MH08",
+  "overall_status": "PARTIAL_NOT_COMPLETE",
+  "no_cost_actions": {
+    "gemini_requests": 0,
+    "tts_requests": 0,
+    "capcut_uploads": 0,
+    "publish_actions": 0,
+    "new_dependencies_installed": 0,
+    "user_production_renders": 0,
+    "synthetic_integration_render_runs": 1
+  },
+  "phases": {
+    "documentation": {"status": "PASS", "evidence": ["AGENTS.md", "docs/music/MUSIC_COMPLETION_IMPLEMENTATION_PROMPT.md", "docs/music/MUSIC_IMPLEMENTATION_ROADMAP.md", "docs/music/MUSIC_MVP_USAGE.md"]},
+    "MH02": {"status": "PARTIAL", "evidence": ["tools/workflows/music/core.py", "tools/workflows/music/composition.py", "tests/integration/test_music_mvp.py"], "limits": ["full cross-workflow migration", "independent project recovery", "all profiles"]},
+    "MH03": {"status": "PARTIAL", "evidence": ["tools/workflows/music/mix.py", "tests/integration/test_music_mvp.py"], "limits": ["licensed singing benchmark", "beat ground truth", "production-scale cache benchmark"]},
+    "MH04": {"status": "PARTIAL", "evidence": ["tools/workflows/music/lyrics.py", "schemas/lyrics.schema.json", "tests/unit/test_music_lyrics.py", "tests/unit/test_music_workflow.py"], "limits": ["faster-whisper unavailable", "no labeled singing alignment"]},
+    "MH05": {"status": "PARTIAL", "evidence": ["tools/workflows/music/effects.py", "tools/workflows/music/creative.py", "tools/workflows/music/composition.py", "tools/workflows/music/storyboard.py"], "limits": ["many advanced effects not implemented or not tested", "no project-approved new visual design"]},
+    "MH06": {"status": "PARTIAL", "evidence": ["tools/workflows/music/workflow.py", "tools/workflows/music/quality.py", "tools/scripts/mvp_records.py", "schemas/usage.schema.json"], "limits": ["voice-to-caption coverage is structural, not acoustic", "modes do not yet orchestrate complete end-to-end production", "human QA and evidenced MQS remain"]},
+    "MH07": {"status": "BLOCKED_PARTIAL", "evidence": ["docs/music/MUSIC_COMPLETION_REPORT.md"], "limits": ["advanced editing techniques lack implementation evidence and authorized benchmark inputs"]},
+    "MH08": {"status": "PARTIAL", "evidence": ["tools/workflows/music/analysis.py", "tools/scripts/mvp_records.py", "tests/integration/test_music_analysis.py"], "limits": ["no Knowledge Library promotion/rollback evidence", "no production cache benchmark"]},
+    "PT01": {"status": "EXISTING_GATE_C_ACCEPTED_PRESERVED", "mutated": false},
+    "PT02": {"status": "EXISTING_GATE_C_ACCEPTED_PRESERVED", "mutated": false},
+    "PT03": {"status": "BLOCKED", "reason": "project Gates A/B and authorized multi-clip/media inputs missing"},
+    "PT04": {"status": "BLOCKED", "reason": "new project Gates A/B and approved beat/music/visual plan missing"},
+    "PT05": {"status": "BLOCKED", "reason": "authorized English vocal excerpt and human-corrected word timing ground truth missing"}
+  },
+  "tests": {
+    "py_compile": {"status": "PASS", "files": ["tools/workflows/music/__main__.py", "tools/workflows/music/render.py", "tools/workflows/music/composition.py", "tools/workflows/music/storyboard.py", "tools/workflows/music/quality.py", "tools/scripts/mvp_records.py", "tests/unit/test_music_quality.py"]},
+    "targeted": {"status": "PASS", "passed": 26, "failed": 0, "elapsed_seconds": 31.239, "command": "python -m unittest tests.unit.test_music_quality tests.unit.test_mvp tests.unit.test_music_effects tests.unit.test_music_lyrics tests.unit.test_music_workflow tests.integration.test_music_analysis tests.integration.test_music_mvp"},
+    "full_regression": {"status": "FAIL_WITH_RECORDED_BASELINE_AND_ENVIRONMENT_BLOCKERS", "run": 74, "passed": 71, "failed": 1, "errors": 2, "elapsed_seconds": 43.670, "command": "python -m unittest discover -s tests -p \"test_*.py\"", "failure": "integration.test_batch02.Batch02Integration.test_approved_production_exports_and_receipts: expected local recovered REST API draft/preview/final artifacts are missing", "errors": ["integration.test_media.AsrAndLazyTests.test_vietnamese_asr_word_timestamps_and_cache: faster-whisper package metadata unavailable", "same ASR integration error reported under duplicate module discovery"]},
+    "diff_check": {"status": "PASS", "notes": "git diff --check returned successfully; Git emitted line-ending normalization warnings for two JSON schemas"}
+  },
+  "measurements": {
+    "new_renderer_benchmark": "NOT_RETAINED; integration fixture test runner time is not a production render benchmark",
+    "historical_approved_render_metrics": {
+      "PT01_r5": {"cpu_seconds": 74.703, "peak_rss_sampled_bytes": 320274432, "source": "projects/music-pt01/preview/music-r5.render.json", "predates_current_changes": true},
+      "PT02_r3": {"cpu_seconds": 44.828, "peak_rss_sampled_bytes": 591060992, "source": "projects/music-pt02/preview/music-r3.render.json", "predates_current_changes": true}
+    },
+    "cache": "unit/integration evidence covers cache hit, invalidation and malformed-entry repair; no speedup percentage measured"
+  },
+  "capability_states": {
+    "hyperframes_native_render": "BLOCKED",
+    "capcut_mcp_upload": "UNKNOWN",
+    "capcut_test_export_download": "USER_CONFIRMED; local output properties not independently verified",
+    "gemini": "NOT_USED",
+    "singing_word_alignment": "BLOCKED_WITHOUT_LABELED_GROUND_TRUTH",
+    "advanced_MH07_effects": "PARTIAL_OR_NOT_TESTED"
+  },
+  "approval_state": {
+    "PT01_gate_c": "EXISTING_APPROVAL_PRESERVED",
+    "PT01_output_sha256": "4d885647744392e6bd08c90a22720186759bdaa9428635456647d0c7283aed4d",
+    "PT02_gate_c": "EXISTING_APPROVAL_PRESERVED",
+    "PT02_output_sha256": "3d5d46f6fe4a942496c826065b504a83029404a0550a88d5174cb61eb88b9138",
+    "PT03_gate_a": "NOT_GRANTED", "PT03_gate_b": "NOT_GRANTED",
+    "PT04_gate_a": "NOT_GRANTED", "PT04_gate_b": "NOT_GRANTED",
+    "PT05_gate_a": "NOT_GRANTED", "PT05_gate_b": "NOT_GRANTED",
+    "new_gate_c_approvals": 0
+  },
+  "git": {"branch": "dev", "commit_or_push_performed": false, "worktree_changes": "uncommitted"}
+}

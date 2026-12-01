@@ -45,8 +45,13 @@ def analyze(project, source):
             'implementation':digest(Path(__file__)),'sample_rate':22050,'hop_length':512}
     key=hashlib.sha256(canonical(inputs).encode()).hexdigest();cache=project.root/'cache/music-analysis'/f'{key}.json'
     if cache.exists():
-        record=read_json(cache);payload=record.get('payload')
-        if record.get('key')==key and record.get('seal')==hashlib.sha256(canonical(payload).encode()).hexdigest():return payload,True
+        try:
+            record=read_json(cache);payload=record.get('payload')
+            if (record.get('key')==key and record.get('inputs')==inputs and isinstance(payload,dict) and
+                record.get('seal')==hashlib.sha256(canonical(payload).encode()).hexdigest()):return payload,True
+        except (OSError,ValueError,TypeError,AttributeError):
+            # Damaged entries are misses; atomically rewrite only after fresh analysis.
+            pass
     y,sr=pcm(path,22050);hop=512
     onset=librosa.onset.onset_detect(y=y,sr=sr,hop_length=hop,units='time')
     tempo,beats=librosa.beat.beat_track(y=y,sr=sr,hop_length=hop,units='time',trim=False)

@@ -24,7 +24,7 @@ Updated 2026-12-01. Full capability and evidence tables: [Final Tool Capability 
 
 - 30 tool schemas and all 9 skills are inventoried in [final report](../../docs/FINAL_TOOL_CAPABILITY_REPORT.md#capcut--ba-lớp-khả-năng); full declarations in [schema snapshot](../../docs/evidence/capcut-mcp-schemas-2026-12-01.md).
 - **VERIFIED limited:** profile read; text-only draft create/read/push/open; one serial human Web edit + MCP snapshot reconcile + separate text add without losing either text. Simultaneous conflicts, native timeline layers, Desktop and export file are not verified.
-- **UNKNOWN:** uploader for `synthetic-capability-20261201.mp4` (2s, 360×640, H.264/AAC, 25,326 bytes, SHA256 in evidence). Never retry this exact media until upload state is resolved. User later reported another download/upload success; no independent filename/bytes receipt exists in the final audit artifacts.
+- **UNKNOWN:** MCP uploader for `synthetic-capability-20261201.mp4` (2s, 360×640, H.264/AAC, 25,326 bytes, SHA256 in evidence). Do not retry this exact media until its upload state is resolved. The user separately confirmed that downloading the test export succeeded; this does not verify MCP upload or the downloaded file's profile, watermark, codec or checksum.
 - Search tools returned catalog/template discovery only. Builder skill documents atomic video/audio/text/template/effect/filter/transition/caption operations, but provider round-trip is untested. No Auto Lyrics generation via Web MCP; Help documents mobile-only generation.
 - Stop at any credits, purchase or Pro barrier. Search metadata does not prove cost or rights. No Music projects modified.
 

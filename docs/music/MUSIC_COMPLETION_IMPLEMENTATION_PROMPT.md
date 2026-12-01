@@ -1,10 +1,10 @@
 # Music Completion — capability-aware implementation prompt
 
-Use this prompt only when the user starts the next implementation task. It reflects the final Tool Capability Audit (2026-12-01) and Music A–I approvals. Do not interpret it as authorization to start now.
+This prompt is authorized for the continuous Music Completion implementation of MH02–MH08. It reflects the final Tool Capability Audit (2026-12-01) and Music A–I approvals.
 
 ## Mission
 
-Complete the remaining approved Music workflow with the smallest changes to existing Studio contracts, scripts and skills. Work only on `dev`. Read `AGENTS.md`, `docs/music/MUSIC_MASTER_SPEC.md`, `MUSIC_IMPLEMENTATION_ROADMAP.md`, `MUSIC_MVP_REPORT.md`, and only relevant project/skill files. Check branch and dirty state first. Preserve Knowledge behavior and approved PT01 revision 5 / PT02 revision 3 artifacts and Gate C receipts exactly. Do not rerender, regenerate TTS, call Gemini, upload media, spend credits, publish, commit or push unless the user explicitly authorizes that action and any provider cost is independently known to be zero.
+Complete all remaining approved A–I scope across MH02–MH08 continuously, checkpointing and testing internally by dependency without stopping for intermediate batch acceptance. Work only on `dev`. Read `AGENTS.md`, `docs/music/MUSIC_MASTER_SPEC.md`, `MUSIC_IMPLEMENTATION_ROADMAP.md`, `MUSIC_MVP_REPORT.md`, the final capability report/matrix, and only relevant project/skill files. Check branch and dirty state first. Preserve Knowledge behavior and approved PT01 revision 5 / PT02 revision 3 artifacts and Gate C receipts exactly. Do not rerender, regenerate TTS, call Gemini, upload media, spend credits, publish, commit or push; if required inputs/rights are missing, continue independent implementation and document the blocker.
 
 ## Implement only what evidence supports
 
@@ -19,7 +19,7 @@ Complete the remaining approved Music workflow with the smallest changes to exis
 
 ## Scope and gates
 
-- Implement the smallest remaining Music workflow gap identified by current reports; keep M01–M05 profiles, all A–I decisions, 100-point MQS sum (M02 creativity weight 5), asset rights per destination, and human Gates A/B/C.
+- Complete MH02–MH08: Music Intelligence, lyric alignment/captions/audio processing, creative workflow, typography/motion/effects/transitions, route integration, Quick/Balanced/Creative Pro, QA/MQS/cache/checkpoint/Knowledge Library, and PT03–PT05 where authorized media and ground truth are available. Keep M01–M05 profiles, all A–I decisions, 100-point MQS sum (M02 creativity weight 5), asset rights per destination, and human Gates A/B/C.
 - Do not alter already approved PT01/PT02. New prototypes or creative revisions require appropriate user gates before producing the gated artifact.
 - Technical QA is mandatory. User Gate C binds the exact final checksum/profile. Never fabricate approval, MQS scores or timing metrics.
 - Keep known native Full HD HyperFrames failure and existing Knowledge Final integration failure visible as blockers; do not delete/skip/rename tests to obtain PASS.
@@ -27,7 +27,7 @@ Complete the remaining approved Music workflow with the smallest changes to exis
 
 ## Acceptance and output
 
-For each implementation slice, save a sanitized checkpoint/evidence JSON with requirement ID, status (`PASS`, `PARTIAL`, `BLOCKED`, `NOT_TESTED`), exact paths/hashes, tests and residual limits. Finish only when the chosen implementation scope and existing regressions are reported honestly. Update Music docs and usage guide. Stop for user acceptance at the agreed milestone. Do not move to MH07/MH08 unless explicitly authorized.
+For each implementation slice, save a sanitized checkpoint/evidence JSON with requirement ID, status (`PASS`, `PARTIAL`, `BLOCKED`, `NOT_TESTED`), exact paths/hashes, tests and residual limits. Continue through MH07 and MH08 in this run instead of stopping after MH06. Update Music docs and usage guide. Stop after the full authorized scope for user acceptance; do not weaken A–I to avoid reporting a blocker.
 
 ## Prerequisites to request together if needed
 
