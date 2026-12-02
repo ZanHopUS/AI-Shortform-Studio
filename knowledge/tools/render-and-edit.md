@@ -41,3 +41,7 @@ Studio Unified Timeline remains source of truth. CapCut gets user-imported MP4/W
 - The verified fallback downloaded public track and footage files from Wikimedia Commons and recorded their source licenses and checksums with pinned FFprobe.
 - The official CapCut search and preview tools returned success on the Carefree brief with five results. Price, application, media replacement and export remain **NOT_TESTED**. PT05 catalog entries returned preview indicators and native references. English vocals, free use, subtitle rights and local acquisition remain unverified.
 - Native Music rendering produced 1920×1080/30 fps for the licensed Song-first project. In the 60 fps fixture, editing scene 2 reused scenes 1 and 3 from the scene cache.
+
+## Recovery observed 2026-12-02
+
+Official launcher 0.9.106 works with project npm cache offline. Sandbox cache-lock EPERM requires authorized elevated execution. Native static 1080x1920/30fps/30 frames and Vietnamese GSAP motion 1080x1920/30fps/60 frames render and full decode VERIFIED. Motion sampled frame inspected. CLI times 12.6s and 23.0s; RAM/CPU not measured. No audio or production-length stability claim. See docs/music/evidence/mc-checkpoint-20261202.json. Earlier capture BLOCKED remains historical evidence.

@@ -30,7 +30,8 @@ def suggest_excerpts(payload,duration_seconds=20):
             candidates.append({'start_seconds':start,'end_seconds':start+duration_seconds,
                                'mean_rms':sum(x['rms'] for x in part)/len(part),
                                'limitation':'Energy-only candidate; listen and verify vocal boundaries before approval.'})
-    return candidates[:3]
+    # Rank all measured windows; chronological truncation hid late climaxes.
+    return sorted(candidates, key=lambda item: (-item['mean_rms'], item['start_seconds']))[:3]
 
 
 def analyze(project, source):

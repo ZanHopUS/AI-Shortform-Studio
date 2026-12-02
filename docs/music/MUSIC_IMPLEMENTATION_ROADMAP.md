@@ -1,4 +1,20 @@
-# Music & Emotion — Implementation Roadmap & Test Plan
+# Music & Emotion — MC01–MC05 Completion Roadmap
+
+## Active execution scope · 2026-12-02
+
+This is the single active plan. MC01–MC05 supersede the MH execution batches below; the MH text is retained as historical requirement traceability, not a second execution plan. A–I and product Gates remain binding.
+
+| Milestone | Dependencies / existing foundation | Remaining acceptance |
+|---|---|---|
+| MC01 Tool Integration | Official launcher, pinned FFmpeg, CapCut Free Web evidence | Restore official HyperFrames launcher and prove native Full HD; template application remains distinct from discovery; MCP upload UNKNOWN |
+| MC02 Music Intelligence | Local ingest, cached audio analysis, lyrics import, reference adapters | Verify sung-word alignment against human ground truth; real reference/media acquisition evidence; energy candidates must consider late peaks |
+| MC03 Creative Production | M01–M05 catalogs, local composition, editable CapCut captions | Individually verify advanced effects and adaptive design; keep unsupported techniques explicit |
+| MC04 Workflow & Optimization | Production coordinator, cache, checkpoint, library, Quick/Balanced/Creative Pro | Real product evidence for Music-first, Media-first, Reference-first, Project-first; style promotion requires approval |
+| MC05 Final Acceptance | Existing prototype approvals and PT05 export | Resolve PT05 profile discrepancy, exact revision identity, human QA/MQS and Gate C; mandatory regression failures remain blockers |
+
+Execution is continuous, with internal checkpoints. No commit/push, paid services, unapproved uploads or changes to accepted products. See the dated checkpoint in `../MUSIC_COMPLETION_REPORT.md` for actual progress.
+
+## Historical MH plan and evidence
 Version 1.0 | A–I approved; MH01 ACCEPTED WITH BLOCKERS; user authorized continuous completion of MH02–MH08 on dev (2026-12-01), with internal dependency checkpoints and no intermediate acceptance pauses.
 
 ## Completion checkpoint (2026-12-01)

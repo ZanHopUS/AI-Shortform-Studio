@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-02",
+  "status": "PARTIAL",
+  "hyperframes": {
+    "version": "0.9.106",
+    "launcher": "official plugin-cli.mjs",
+    "offline_project_npm_cache": true,
+    "recovery": "allow cache lock and Chrome outside sandbox",
+    "static": {
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30,
+      "frames": 30,
+      "cli_seconds": 12.6,
+      "full_decode": true
+    },
+    "motion": {
+      "size": [
+        1080,
+        1920
+      ],
+      "fps": 30,
+      "frames": 60,
+      "cli_seconds": 23.0,
+      "full_decode": true,
+      "sampled_vietnamese_frame": "visually inspected"
+    },
+    "limits": [
+      "No audio fixture",
+      "Production-length stability not benchmarked",
+      "RAM/CPU not measured"
+    ]
+  },
+  "tests": {
+    "targeted": "4 PASS",
+    "music_units": "27 PASS before new excerpt test",
+    "resume_scene_cache": "1 PASS in 19.387s",
+    "full_regression": {
+      "total": 82,
+      "passed": 81,
+      "failures": 1,
+      "seconds": 135.058,
+      "remaining": "Batch02 missing approved REST final artifact; retained test"
+    }
+  },
+  "pt05": "Unaccepted by explicit user choice",
+  "mqs": "Unscored; M02 spec sums 95 while code sums 100; code weights unchanged",
+  "files": [
+    {
+      "path": "artifacts/mc-hf-static-20261202.mp4",
+      "sha256": "4ee3aa48d7f5a1460323e8c94cdf4ee4f36433822d4f44862340f448245b8163"
+    },
+    {
+      "path": "artifacts/mc-hf-motion-recovered-20261202.mp4",
+      "sha256": "3086e3a0d71e67aecc07f047d7008b35ef2616e415bafc79d7af9a24c88401a9"
+    },
+    {
+      "path": "artifacts/mc-hf-motion/index.html",
+      "sha256": "30deeef3c45fca8d26f54fee43e6079a653f85b35bf7fa58130d27b8c057b1a7"
+    },
+    {
+      "path": "artifacts/mc-regression-recovered-20261202.log",
+      "sha256": "14b4ee95a22e932ef4c268d857a1658e9931ae300b2273333cd0d59c67cb8683"
+    }
+  ]
+}

@@ -1,5 +1,25 @@
 # Music Completion — implementation checkpoint
 
+
+## Active MC01–MC05 checkpoint · 2026-12-02
+
+**Overall PARTIAL, not final acceptance.** This section supersedes older current-status statements below. Work remains uncommitted on dev. PT05 remains unaccepted by explicit user choice today; existing product approvals and media were preserved.
+
+| Scope | Actual result | Remaining requirement |
+|---|---|---|
+| MC01 | VERIFIED official HyperFrames 0.9.106 launcher with offline project npm cache. Static and Vietnamese GSAP motion native 1080×1920/30 FPS rendered and fully decoded: 30/60 frames, 12.6/23.0 CLI seconds. Sandbox lock EPERM recovered with authorized elevated execution. | Production-length composition/audio stability, template application evidence; MCP upload UNKNOWN. |
+| MC02 | Fixed excerpt selection that discarded late energy peaks; targeted test verifies 60–80s peak ranks first. Existing local audio/lyrics/cache reused. | Sung-word timing ground truth and independent alignment benchmark remain missing. Energy ranking is not semantic hook detection. |
+| MC03 | Existing M01–M05 code/catalog retained; native VI motion fixture now works. | Advanced effects, masking/tracking/morph and adaptive layouts not comprehensively demonstrated by products. |
+| MC04 | Fixed storyboard resume failure when recipe project has no optional legacy style.json; display uses existing Unified Timeline treatment. Integration rendered, resumed and reused unaffected scenes successfully (19.387s). | Four entry workflows not all verified through real accepted products; no automatic style promotion. |
+| MC05 | Full regression 82 tests: 81 passed, 1 failed (135.058s). Music unit selection 27 passed before new test; targeted analysis/MQS 4 passed. | Existing Batch02 REST final artifact absent. Test retained; no rerender of approved product. PT05 exact profile/Gate C/MQS remain unresolved. |
+
+HyperFrames motion fixture initially failed because GSAP was outside its served project root; copying the existing vendor asset into the fixture corrected the 404. No paid operation, Gemini call, upload or product rerender was used. Native Full HD evidence applies only to these small fixtures, not all historical compositions. CPU/RAM were not benchmarked. Video identity and log checksums: [checkpoint evidence](music/evidence/mc-checkpoint-20261202.json). Local files/logs are under artifacts/mc-* and excluded from Git.
+
+MQS discrepancy: the approved prose says M02 totals 100 after reducing creativity to 5, but the current spec column totals 95. Existing code totals 100 with motion=10 and creativity=5. Code weights remain unchanged; no new score or approval is inferred. Reconcile the rubric before claiming a scored M02 acceptance.
+
+The active plan is solely MC01–MC05 in the Music roadmap; historical MH text is traceability. Acceptance blockers: remaining mandatory regression fixture; PT05 profile 1080×1352 versus requested 1080×1350 and missing exact-output Gate C; MQS unscored; four real workflow products and broad advanced technique/lyrics benchmarks incomplete. No claim that all A–I are completed.
+
+
 ## Current acceptance result · 2026-12-01
 
 **PARTIAL:** PT01–PT04 and Song-first retain the approvals recorded for their respective outputs. PT05's earlier CapCut draft received Gate B. The user subsequently authorized replacing paid effects; the Pro glow had in fact been applied to all five cues, and was switched off for all five. This corrects the earlier claim that glow was present only on the last cue. The last cue's 0.5 s entrance animation had been selected. No new Gate C has been recorded. All earlier statements below about PT05's export, Gate B and CapCut Browser availability are historical and superseded by this section.

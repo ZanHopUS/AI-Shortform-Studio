@@ -19,7 +19,11 @@ def generate(project, *, proposal=False):
     visual=f'<video controls muted src="../{label}"></video>' if is_video else f'<img src="../{label}">'
     items=''.join(f"<li>{s['start_us']/1e6:.2f}–{s['end_us']/1e6:.2f}s · {escape(s['text']).replace(chr(10),'<br>')} <small>({escape(s['timing_source'])})</small></li>" for s in lyrics['segments'])
     track=music.get('track');excerpt=f"{track['start_us']/1e6:.2f}–{track['end_us']/1e6:.2f}s" if track else 'chưa chọn'
-    style=read_json(project.root/'creative/style.json')
+    # Native recipe projects express their treatment on the timeline and may
+    # never create the optional legacy style document. Do not invent a style.
+    style_path=project.root/'creative/style.json'
+    style=read_json(style_path) if style_path.exists() else {'motion':[
+        'Treatment is defined by scene parameters on the Unified Timeline.']}
     style_html='<section class="timeline"><h2>Typography & music accents</h2><p>'+escape(' · '.join(style.get('motion',[])))+'</p></section>'
     duration=value['duration_us'];rows=[]
     colors={'video':'#42d6bd','audio':'#a78bfa','text':'#f6ca72','event':'#f28aa5','effect':'#68a5ff','camera':'#f28aa5','color':'#a9c46a'}

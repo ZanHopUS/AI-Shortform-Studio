@@ -1,6 +1,6 @@
 # Music Completion — capability-aware implementation prompt
 
-This prompt is authorized for the continuous Music Completion implementation of MH02–MH08. It reflects the final Tool Capability Audit (2026-12-01) and Music A–I approvals.
+The active execution plan is MC01–MC05 in MUSIC_IMPLEMENTATION_ROADMAP.md (2026-12-02). It consolidates the unfinished MH02–MH08 requirements, preserves A–I and product Gates, and runs continuously with internal checkpoints. Historical audit limits are scoped evidence, not an instruction to repeat the audit. Only probe additional capabilities when a concrete production task requires them.
 
 ## Mission
 

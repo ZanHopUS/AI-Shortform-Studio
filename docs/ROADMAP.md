@@ -1,6 +1,6 @@
 # Implementation Roadmap V4.1
 
-C01 Music & Emotion is an approved follow-on scope, separate from the existing Knowledge workflow. [Music master specification](music/MUSIC_MASTER_SPEC.md) and [music roadmap](music/MUSIC_IMPLEMENTATION_ROADMAP.md) are authoritative for C01. MH01 is accepted with blockers; MH02–MH06 are being developed as one continuous MVP batch, while MH07–MH08 remain outside that batch. See current evidence before assuming any feature is complete.
+C01 Music & Emotion follows the single active MC01–MC05 continuous completion plan in the [music roadmap](music/MUSIC_IMPLEMENTATION_ROADMAP.md). It consolidates unfinished MH02–MH08 scope. [Music master specification](music/MUSIC_MASTER_SPEC.md) A–I and existing product approvals remain authoritative. MH01 acceptance with blockers does not establish Full HD render or final Music acceptance.
 
 Batch 1 (29/11/2026): P1-R/P2/P3 đạt gate kỹ thuật theo [báo cáo](BATCH_01_REPORT.md), chờ nghiệm thu batch. Người dùng cho phép tự chuyển phase trong batch này; P4 trở đi chưa được triển khai.
 Each phase: inspect relevant files, plan small change, implement, run checks, report evidence/blockers, stop for user acceptance. No full P1–P8 execution in one session. P1 is the capability gate; dependencies installed only as needed with permission.
